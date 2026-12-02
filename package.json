@@ -1,0 +1,10 @@
+{
+  "name": "df-construcoes-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "test:browser": "node tools/qa-browser.js",
+    "serve": "python3 tools/serve.py"
+  }
+}
