@@ -5,10 +5,10 @@
 # nascem duas versões: logo.svg (completo, rodapé) e logo-monograma.svg
 # (prédios + DF, header e favicon). Os grupos originais ficam intactos.
 #
-# Fotos: PROVISÓRIAS. São recortes do mockup aprovado no Figma e têm baixa
-# resolução (o hero tem 432px de largura). Quando chegarem as fotos reais,
-# coloque-as em figma-src/ com o mesmo nome e rode de novo; troque o sufixo
-# -v1 por -v2 no HTML (IMG-07).
+# Fotos: PROVISÓRIAS. Vêm da referência de design (figma-src/juice/N.jpg,
+# numeradas como na referência) e dos recortes do mockup (depoimentos). Quando
+# chegarem as fotos reais, troque a origem aqui, rode de novo e suba o sufixo
+# da versão no HTML (IMG-07).
 #
 # Requer: ffmpeg, cwebp, sips (macOS), python3. Uso: tools/build-images.sh
 set -euo pipefail
@@ -38,24 +38,37 @@ PY
 cp "$OUT/logo-monograma.svg" favicon.svg
 
 # ---------- Fotos ----------
-# encode <origem> <saída> [qualidade-webp] [qualidade-avif]
-# AVIF exige largura e altura pares.
+# encode <origem> <saída> <largura> [qualidade-webp] [qualidade-avif]
+# Redimensiona pela largura (nunca amplia) e deixa os lados pares para o AVIF.
 encode() {
   local png="$TMP/$2.png"
-  ffmpeg -loglevel error -y -i "$SRC/$1.png" -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2" "$png"
-  cwebp -quiet -q "${3:-86}" -m 6 -sharp_yuv "$png" -o "$OUT/$2.webp"
-  sips -s format avif -s formatOptions "${4:-70}" "$png" --out "$OUT/$2.avif" >/dev/null
+  ffmpeg -loglevel error -y -i "$SRC/$1" -vf "scale='min($3,iw)':-2:flags=lanczos,crop=trunc(iw/2)*2:trunc(ih/2)*2" "$png"
+  cwebp -quiet -q "${4:-82}" -m 6 -sharp_yuv "$png" -o "$OUT/$2.webp"
+  sips -s format avif -s formatOptions "${5:-62}" "$png" --out "$OUT/$2.avif" >/dev/null
   echo "$2  $(sips -g pixelWidth -g pixelHeight "$png" | awk '/pixel/{printf "%s ", $2}')"
 }
 
-encode hero  hero-v1
-encode sobre sobre-v1
-encode proj1 projeto-alphaville-v1
-encode proj2 projeto-bela-vista-v1
-encode proj3 projeto-jardim-europa-v1
-encode proj4 projeto-solar-v1
-encode av1   depoimento-juliana-v1
-encode av2   depoimento-marcos-v1
-encode av3   depoimento-karina-v1
-encode cta   cta-interior-v1
+J=juice
+encode $J/1.jpg  hero-v2       1536
+encode $J/1.jpg  hero-v2-768   768
+encode $J/2.jpg  sobre-v2      1280
+encode $J/13.jpg servico-casa-pronta-v1    640 70 50
+encode $J/3.jpg  servico-construcao-v1     640 70 50
+encode $J/14.jpg servico-financiamento-v1  640 70 50
+encode $J/4.jpg  servico-projeto-3d-v1     640 70 50
+encode $J/7.jpg  projeto-alphaville-v2     800
+encode $J/8.jpg  projeto-bela-vista-v2     800
+encode $J/9.jpg  projeto-jardim-europa-v2  800
+encode $J/10.jpg projeto-solar-v2          800
+encode $J/12.jpg cta-interior-v2           1536
+encode av1.png   depoimento-juliana-v1     132 86 70
+encode av2.png   depoimento-marcos-v1      132 86 70
+encode av3.png   depoimento-karina-v1      132 86 70
+
+# Fundo atrás da moldura: o desfoque e o escurecimento já saem prontos na imagem,
+# então a tela não paga filtro nenhum em tempo real (PRF).
+ffmpeg -loglevel error -y -i "$SRC/$J/0.jpg" -vf "scale=48:-2,gblur=sigma=1.5,scale=960:-2:flags=bicubic,gblur=sigma=10,eq=saturation=0.75,colorchannelmixer=rr=0.32:gg=0.32:bb=0.32" "$TMP/fundo.png"
+cwebp -quiet -q 60 -m 6 "$TMP/fundo.png" -o "$OUT/fundo-v1.webp"
+sips -s format avif -s formatOptions 40 "$TMP/fundo.png" --out "$OUT/fundo-v1.avif" >/dev/null
+echo "fundo-v1"
 ls -la "$OUT"

@@ -1,9 +1,12 @@
 # Ficha de direção de arte — DF Construções (DIR-01)
 
-Origem: arquivo Figma "DF Construções - Landing Page" (`4CvZl29sJZWLmN2zKJjb6V`),
-frames `Landing / Desktop` (10:41) e `Landing / Mobile` (19:354), aprovados pelo cliente.
-A identidade do Figma vira a direção. A trava do Livro de Regras vale inteira (DIR-02):
-onde o Figma conflita com uma regra obrigatória, vale a regra, e o desvio está listado abaixo.
+Origem: arquivo Figma "DF Construções - Landing Page" (`4CvZl29sJZWLmN2zKJjb6V`), frames
+`Landing / Desktop` (10:41) e `Landing / Mobile` (19:354). Em 08/12/2026 o cliente trocou o
+acabamento por um design system de referência (HTML enviado na conversa): moldura escura,
+placas, Cormorant Garamond e as fotos da referência. Ficaram do código anterior, a pedido: a
+logo oficial, os ícones do sprite e a seção de depoimentos (título à esquerda, três cards e
+carrossel). A trava do Livro de Regras vale inteira (DIR-02): onde a referência conflita com
+uma regra obrigatória, vale a regra, e o desvio está listado abaixo.
 
 ## Mercado (DIR-21, DIR-04)
 Construtora residencial nova em Rio Branco (AC): casas prontas construídas por ela,
@@ -13,41 +16,48 @@ com família sorrindo e selos de "anos de mercado". A empresa é nova: nenhuma p
 ou tempo (pedido do cliente). A peça da hero sai do próprio produto: a casa ao entardecer.
 
 ## Assinatura visual
-- Tema: escuro único (sem tema claro). Neutros frios do Figma: #0B0B0D, #141417, #1A1A1E, #222227, #2A2A2F.
-- Marca: dourado #C9A35B (acento, ícones, botão principal), tom de hover #E3C887, tom pressionado #B77A29.
-  O degradê dourado fica só na logo (COR-15).
-- Tipografia (TIP-01, TIP-17): Playfair Display Regular nos títulos de seção, sempre com o trecho
-  final em itálico dourado, como no H1. Todo o resto em Inter.
-- Forma (DIR-12): família 20. Bloco e card 20, mídia 12 (8 de recuo), filtro 12, botão e chip pílula.
-  No celular cada raio desce um degrau (16 / 8).
-- Profundidade: só degrau de superfície. Sem sombra, sem brilho, sem contorno em card (FOR-01, CRD-01).
-- Movimento (MOV-01, MOT-01): entrada única (sobe 12px e aparece, 800ms, cascata de 70ms);
-  assinatura da primeira dobra: a foto da casa assenta (zoom 1,06 → 1) sem nascer invisível;
-  microinteração: o destaque do menu e dos filtros corre de um item ao outro (MOV-31).
+- Moldura: a página é uma moldura escura (#0B0B0D, canto 24) sobre a foto da casa desfocada
+  e escurecida. O desfoque sai pronto do build, sem filtro em tempo real. No celular a moldura
+  some e a tela inteira é a página.
+- Ritmo: placas (#141417) e seções abertas alternando: Sobre, Como trabalhamos e Depoimentos em
+  placa; Serviços e Projetos abertos, com cards #1C1C1E.
+- Tema: escuro único. Neutros: #0B0B0D, #141417, #171719, #1C1C1E, #242428, #2A2A2E.
+- Marca: dourado #C9A35B, claro #E3C887, profundo #92703D. Degradê dourado (claro → base →
+  profundo) só no botão principal, o único destaque pontual (COR-15).
+- Tipografia (TIP-01, TIP-17): Cormorant Garamond nos títulos de seção e no H1, sempre com o
+  trecho final em itálico dourado; todo o resto em Inter, com texto de leitura em peso 300.
+- Forma (DIR-12): moldura 24, placa 20, card 16, mídia 12. Botão, menu, filtro e tag em pílula
+  (DSY-50). No tablet e no celular cada raio desce um degrau.
+- Profundidade: só degrau de superfície e vidro sobre foto. Sem sombra, sem contorno em card
+  (FOR-01, CRD-01).
+- Movimento (MOV-01, MOT-01): entrada única (sobe 12px e aparece em 1,2s, cascata de 120ms,
+  mais lenta que o padrão, a pedido); a foto do hero assenta (zoom 1,06 → 1); o preenchimento
+  dourado do menu e dos filtros corre de um item ao outro (MOV-31); o trilho de "Como
+  trabalhamos" acende com a rolagem (PRI-06); a foto da chamada final desliza 48px com a
+  rolagem (CSS scroll-driven, só onde o navegador suporta e sem "menos movimento").
 
-## Desvios do Figma por regra obrigatória
-| Figma | Código | Regra |
+## Desvios da referência por regra obrigatória
+| Referência | Código | Regra |
 |---|---|---|
-| H1 "Construindo qualidade e realizando sonhos." em 3 linhas | "Sua casa pronta para morar ou feita no seu terreno." em 2 linhas; o slogan vai para o rodapé | HER-05, CPS-01, CPY-01, CPS-03 |
-| Card Shadow, Gold Glow | removidos | FOR-01, DSY-06 |
-| Cards com borda sutil | cards por degrau de superfície | CRD-01, FOR-08 |
-| Textos de 12 e 13px (overline, legenda, tag) | 14px | TIP-10 |
-| Botão de 15px, número em SemiBold 36 | botão 16px; números em peso 400 | ESP-10, TIP-03 |
-| Botão "Ver projetos" com contorno | botão tonal (fundo tingido) | COR-34 |
-| Filtros em pílula | canto 12 (agem na própria tela) | DSY-50 |
-| Tag no canto inferior esquerdo da foto | canto superior direito, com ícone | CRD-05, CTL-11 |
-| Ícones dentro de círculo na timeline | ícone solto | ICO-01 |
-| Nome do projeto em Playfair | Inter (só o título de seção usa serifa) | TIP-17 |
-| Linhas divisórias verticais (Sobre, rodapé, CTA) | espaço no lugar da linha | ESP-06, LST-01, PRI-04 |
-| Botão no header e no hero ao mesmo tempo | botão do header só aparece fora do hero e do contato | TXT-08, HER-04 |
-| Botão "Solicitar orçamento" dentro de Serviços | removido (um CTA por área de visão) | TXT-08, COR-13 |
-| Assinatura "Do projeto às chaves" | removida (repetia o texto de apoio) | TXT-07, PRI-04 |
-| Depoimento com estrelas sob o nome | estrelas e citação em cima, autor embaixo | CRD-19, CRD-20 |
-| Exclamação no depoimento | ponto final | CPY-03 |
-| YouTube e WhatsApp no rodapé | só Instagram (únicos endereços reais) | TXT-06 |
+| Sombras em placa, card, botão e moldura | removidas; profundidade por degrau de superfície | FOR-01, DSY-06 |
+| Contorno de 1px em placa, card, moldura e menu | sem contorno | CRD-01, FOR-08 |
+| Textos de 11 a 13,5px (sobretítulo, menu, legendas, botão) | mínimo de 14px; botão 16px | TIP-10 |
+| Traço dourado depois do sobretítulo | removido (pedido anterior do cliente) | pedido, PRI-05 |
+| Ícone dentro de círculo na linha do tempo | ícone solto; o ponto no trilho marca a etapa | ICO-01 |
+| Ícone decorativo no canto dos cards de serviço | removido | PRI-04 |
+| Nome de projeto, título de card e números em serifa | Inter (serifa só no título de seção) | TIP-17 |
+| Filtros e botão secundário com contorno | fundo tingido da marca | COR-34 |
+| Logo desenhada em SVG com texto | logo oficial (completa no desktop, monograma no celular) | pedido |
+| "50+ obras", "15 anos", "Desde 2011", `foundingDate` | diferenciais sem volume nem tempo | pedido do cliente, TXT-06 |
+| Reformas, gestão de obra, alto padrão como foco | casa pronta, construção no terreno, Caixa, projeto 3D | conteúdo real do negócio |
+| WhatsApp, YouTube e e-mail inventados | só Instagram (únicos endereços reais) | TXT-06 |
+| Janela de detalhes do projeto com área e padrão inventados | sem janela até haver dados reais | TXT-06, PRI-11 |
+| Link "Ver todos os serviços" para a própria página | texto de apoio no lugar | CPY, PRI-10 |
+| Linha dourada no topo do rodapé e divisórias verticais | espaço no lugar da linha | ESP-06 |
+| Fontes do Google por CDN | fontes no próprio servidor (CSP sem terceiros) | SEG, PRF |
 
 ## Conteúdo provisório (não publicar assim)
 Marcado com `data-provisorio` no HTML; `npm test` lista tudo.
-- Fotos: recortes do mockup, em baixa resolução.
+- Fotos: vieram da referência de design (`figma-src/juice/`), não são obras da DF.
 - Nomes e locais dos 4 projetos (vieram do mockup).
 - Os 3 depoimentos, nomes e fotos (vieram da referência): precisam ser reais e autorizados (CPY-05, CPS-14).

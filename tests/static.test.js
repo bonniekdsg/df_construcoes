@@ -63,7 +63,7 @@ test("a foto do hero carrega sem lazy e com prioridade (PRF-20)", () => {
   const hero = html.match(/<img\b[^>]*src="img\/hero-[^"]+"[^>]*>/)[0];
   assert.doesNotMatch(hero, /loading="lazy"/);
   assert.match(hero, /fetchpriority="high"/);
-  assert.match(html, /<link rel="preload" href="img\/hero-v1\.avif"/);
+  assert.match(html, /<link rel="preload" href="img\/hero-v2\.avif"/);
 });
 
 test("todo asset local referenciado existe e não está vazio", () => {

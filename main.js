@@ -259,6 +259,33 @@ if ("IntersectionObserver" in window) {
   for (const el of reveals) el.classList.add("is-visible");
 }
 
+// ---------- Rolagem: véu do header e trilho de "Como trabalhamos" ----------
+// Um só ouvinte passivo, lido no próximo quadro (sem trabalho por evento de rolagem).
+// O trilho acende conforme a seção cruza a tela; com menos movimento, já nasce aceso.
+const timeline = document.querySelector("[data-timeline]");
+const steps = timeline ? [...timeline.children] : [];
+
+function lightTimeline(progress) {
+  timeline.style.setProperty("--progress", progress.toFixed(3));
+  steps.forEach((step, i) => step.classList.toggle("is-lit", progress >= i / (steps.length - 1) - 0.02));
+}
+
+let scrollQueued = false;
+function onScrollFrame() {
+  scrollQueued = false;
+  header?.toggleAttribute("data-scrolled", window.scrollY > 8);
+  if (timeline && !reduceMotion.matches) {
+    const rect = timeline.getBoundingClientRect();
+    const vh = window.innerHeight;
+    lightTimeline(Math.min(1, Math.max(0, (vh * 0.8 - rect.top) / Math.max(rect.height, vh * 0.45))));
+  }
+}
+window.addEventListener("scroll", () => {
+  if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScrollFrame); }
+}, { passive: true });
+if (timeline && reduceMotion.matches) lightTimeline(1);
+onScrollFrame();
+
 // ---------- Posição dos indicadores ----------
 function placeAll() {
   setActiveLink(activeLink);

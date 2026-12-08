@@ -104,6 +104,9 @@ try {
       for (const img of document.images) img.loading = "eager";
       await document.fonts.ready;
       await Promise.all([...document.images].map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
+      // Decodifica tudo antes da captura de página inteira: fora da janela, o Chrome
+      // deixaria a foto ainda não decodificada em branco na imagem.
+      await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
       for (const el of document.querySelectorAll("[data-reveal]")) el.classList.add("is-visible");
     });
     await sleep(150);
