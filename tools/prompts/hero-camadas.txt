@@ -1,0 +1,5 @@
+Decompose this exact photograph into 4 separate transparent PNG layers for a parallax website hero. Every layer must keep the full original canvas size, framing and pixel positions: do not recentre, rescale, crop or move anything, so the layers stack back into the original photo exactly.
+Layer 1 "sky": only the sky and clouds, filling the whole canvas, with the area behind the trees, house and ground rebuilt as plausible continuous sky (a clean plate, no silhouettes left).
+Layer 2 "trees": only the background trees, palms and distant vegetation and the far grass behind the house, transparent everywhere else; rebuild the vegetation hidden behind the house so there is no hole.
+Layer 3 "house": the house with its carport, the lawn, paths, driveway, sidewalk, curb and the street, solid down to the bottom edge of the canvas, transparent above the roofline and around the house.
+Layer 4 "foreground": only the low planted beds and shrubs in front of the facade and the plants at the bottom right, with clean alpha edges, transparent everywhere else.

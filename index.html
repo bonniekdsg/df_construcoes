@@ -20,12 +20,15 @@
 
   <link rel="preload" href="fonts/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cormorant-garamond-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="img/hero-v2.avif" as="image" type="image/avif" imagesrcset="img/hero-v2-768.avif 768w, img/hero-v2.avif 1536w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" href="img/hero-casa-v1.webp" as="image" type="image/webp" imagesrcset="img/hero-casa-v1-1200.webp 1200w, img/hero-casa-v1.webp 2048w" imagesizes="(max-width: 640px) 250vw, 100vw" fetchpriority="high">
+  <!-- Motor de rolagem (scrollcraft, sem dependências) antes do nosso CSS: o design system vence. -->
+  <link rel="stylesheet" href="scrollcraft.css">
   <link rel="stylesheet" href="styles.css">
 
   <!-- Liga os estados iniciais das entradas só quando há JS. Se main.js não sinalizar
        em 3s, o conteúdo aparece sem animação. Mudou este script? npm test confere o hash. -->
   <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__dfReady)document.documentElement.classList.remove('js')},3000);</script>
+  <script src="scrollcraft.js" defer></script>
   <script src="main.js" type="module"></script>
 
   <script type="application/ld+json">
@@ -69,11 +72,6 @@
     <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
   </svg>
 
-  <!-- Fundo atrás da moldura: já sai desfocado e escuro do build (tools/build-images.sh). -->
-  <picture class="backdrop" aria-hidden="true">
-    <source srcset="img/fundo-v1.avif" type="image/avif">
-    <img src="img/fundo-v1.webp" width="960" height="600" alt="" decoding="async" fetchpriority="low">
-  </picture>
 
   <header class="header" data-header>
     <div class="header__bar">
@@ -88,9 +86,9 @@
         <ul class="nav__list" role="list" data-nav>
           <li><a class="nav__link" href="#inicio" aria-current="true">Início</a></li>
           <li><a class="nav__link" href="#sobre">Sobre</a></li>
+          <li><a class="nav__link" href="#como-trabalhamos">Como trabalhamos</a></li>
           <li><a class="nav__link" href="#servicos">Serviços</a></li>
           <li><a class="nav__link" href="#projetos">Projetos</a></li>
-          <li><a class="nav__link" href="#como-trabalhamos">Como trabalhamos</a></li>
           <li><a class="nav__link" href="#contato">Contato</a></li>
         </ul>
         <span class="nav__indicator" aria-hidden="true" data-nav-indicator></span>
@@ -120,9 +118,9 @@
       <ul class="menu-dialog__list" role="list">
         <li><a href="#inicio">Início</a></li>
         <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#como-trabalhamos">Como trabalhamos</a></li>
         <li><a href="#servicos">Serviços</a></li>
         <li><a href="#projetos">Projetos</a></li>
-        <li><a href="#como-trabalhamos">Como trabalhamos</a></li>
         <li><a href="#contato">Contato</a></li>
       </ul>
     </nav>
@@ -131,313 +129,340 @@
 
   <div class="frame">
     <main id="conteudo">
-      <!-- ================= HERO ================= -->
-      <section class="hero" id="inicio" aria-labelledby="hero-titulo">
-        <div class="hero__frame">
-          <picture class="hero__media">
-            <source srcset="img/hero-v2-768.avif 768w, img/hero-v2.avif 1536w" sizes="100vw" type="image/avif">
-            <img src="img/hero-v2.webp" srcset="img/hero-v2-768.webp 768w, img/hero-v2.webp 1536w" sizes="100vw" width="1536" height="1008" alt="Casa térrea moderna ao entardecer, com fachada de pedra, porta de madeira, palmeira e jardim iluminado" fetchpriority="high" data-provisorio>
-          </picture>
-
+      <!-- ================= HERO =================
+           A casa pronta em quatro planos (céu, árvores, casa, frente) que se separam com a
+           rolagem: a câmera avança, a casa cresce a partir da base, a frente passa por fora.
+           Tudo em CSS sobre --sc-p, que o motor (scrollcraft.js) escreve no ato. -->
+      <section class="hero" id="inicio" aria-labelledby="hero-titulo" data-sc-act="pin" data-sc-span="1.8" data-scene>
+        <div class="hero__stage" data-sc-stage>
+          <div class="hero__scene" role="img" aria-label="Casa térrea moderna ao entardecer em Rio Branco, com parede de ripas de madeira, faixa de pedra, porta de madeira, garagem coberta e jardim tropical na frente." data-tilt-scene>
+            <img class="plane plane--ceu" src="img/hero-ceu-v1.webp" srcset="img/hero-ceu-v1-1200.webp 1200w, img/hero-ceu-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="" fetchpriority="high" data-provisorio>
+            <img class="plane plane--arvores" src="img/hero-arvores-v1.webp" srcset="img/hero-arvores-v1-1200.webp 1200w, img/hero-arvores-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="" fetchpriority="high" data-provisorio>
+            <img class="plane plane--casa" src="img/hero-casa-v1.webp" srcset="img/hero-casa-v1-1200.webp 1200w, img/hero-casa-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="" fetchpriority="high" data-provisorio>
+            <img class="plane plane--frente" src="img/hero-frente-v1.webp" srcset="img/hero-frente-v1-1200.webp 1200w, img/hero-frente-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="" data-provisorio>
+          </div>
+          <div class="hero__veil" aria-hidden="true"></div>
           <div class="hero__content">
-            <div class="hero__text">
-              <p class="overline hero__in">Construtora em Rio Branco<span class="t-desk">, AC</span></p>
-              <h1 class="display hero__in" id="hero-titulo">
-                <span class="t-desk">Sua casa pronta para morar<br> ou feita </span><span class="t-mob">Casa pronta ou<br> </span><em>no seu terreno.</em>
-              </h1>
-              <p class="lead hero__lead hero__in"><span class="t-desk">Acabamento de alto padrão e uma equipe só cuidando de tudo, do projeto à entrega das chaves.</span><span class="t-mob">Uma equipe só cuidando de tudo, do projeto à entrega das chaves.</span></p>
-              <div class="hero__actions hero__in" data-hero-cta>
-                <a class="btn btn--primary btn--lg btn--icon" href="https://ig.me/m/df.construcoees" data-contato>
-                  Solicitar orçamento
-                  <svg class="icon icon--16 btn__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                </a>
-                <a class="btn btn--secondary btn--lg" href="#projetos">Ver projetos</a>
+            <h1 class="display hero__in" id="hero-titulo">
+              Sua casa pronta <em>para morar.</em>
+            </h1>
+            <p class="lead hero__lead hero__in"><span class="t-desk">Uma equipe só cuidando de tudo, do projeto e do financiamento pela Caixa até a entrega das chaves.</span><span class="t-mob">Do projeto às chaves, com financiamento pela Caixa.</span></p>
+            <div class="hero__actions hero__in" data-hero-cta>
+              <a class="btn btn--primary btn--lg btn--icon" href="https://ig.me/m/df.construcoees" data-contato>
+                Solicitar orçamento
+                <svg class="icon icon--16 btn__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+              <a class="btn btn--secondary btn--lg" href="#como-trabalhamos">Ver a obra</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SOBRE =================
+           Ato calmo, sem foto: o reconhecimento vem do texto e dos dois caminhos. -->
+      <section class="panel sobre" id="sobre" aria-labelledby="sobre-titulo">
+        <header class="sobre__head">
+          <h2 data-reveal class="h2" id="sobre-titulo">Sua casa nas mãos<br> <em>de quem entende.</em></h2>
+          <p data-reveal class="lead sobre__text">Somos uma construtora de Rio Branco. Vendemos casas prontas construídas por nós, construímos no seu terreno e cuidamos de todo o financiamento pela Caixa.</p>
+        </header>
+        <ul class="caminhos" role="list">
+          <li class="caminho-linha" data-reveal>
+            <p class="caminho-linha__pergunta">Já tem terreno?</p>
+            <p class="body">Construímos nele, do projeto à entrega das chaves.</p>
+          </li>
+          <li class="caminho-linha" data-reveal>
+            <p class="caminho-linha__pergunta">Ainda não tem?</p>
+            <p class="body">Escolha uma das nossas casas prontas para morar.</p>
+          </li>
+        </ul>
+        <ul class="garantias" role="list" aria-label="Diferenciais">
+          <li data-reveal><svg class="icon icon--24" aria-hidden="true"><use href="#i-users"/></svg>Equipe própria</li>
+          <li data-reveal><svg class="icon icon--24" aria-hidden="true"><use href="#i-landmark"/></svg>Financiamento pela Caixa</li>
+          <li data-reveal><svg class="icon icon--24" aria-hidden="true"><use href="#i-presentation"/></svg>A casa em 3D antes da obra</li>
+          <li data-reveal><svg class="icon icon--24" aria-hidden="true"><use href="#i-shield-check"/></svg>Obra acompanhada de perto</li>
+        </ul>
+      </section>
+
+      <!-- ================= COMO TRABALHAMOS: A OBRA =================
+           O ponto alto. Um silêncio escrito (uma linha só) e depois o mesmo lote, câmera
+           travada, em oito quadros: cada etapa sobe por uma fiada dourada até a luz acender.
+           Sem JS ou com "menos movimento", os quadros viram uma sequência estática. -->
+      <section class="obra" id="como-trabalhamos" aria-labelledby="obra-titulo">
+        <div class="limiar">
+          <h2 class="h2 limiar__titulo" id="obra-titulo" data-reveal>Toda casa começa <em>assim.</em></h2>
+        </div>
+        <div class="obra__act" data-sc-act="pin" data-sc-span="6.4" data-obra>
+          <div class="obra__stage" data-sc-stage>
+            <ol class="obra__frames" role="list" aria-label="O mesmo lote em oito momentos da obra">
+              <li class="obra__frame" data-label="Terreno" data-etapa="0">
+                <picture><source srcset="img/obra-00-terreno-v1-1200.avif 1200w, img/obra-00-terreno-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-00-terreno-v1.webp" srcset="img/obra-00-terreno-v1-1200.webp 1200w, img/obra-00-terreno-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="Terreno vazio de terra vermelha, de manhã cedo, numa rua de Rio Branco com mata ao fundo." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame" data-label="Gabarito" data-etapa="1">
+                <picture><source srcset="img/obra-01-gabarito-v1-1200.avif 1200w, img/obra-01-gabarito-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-01-gabarito-v1.webp" srcset="img/obra-01-gabarito-v1-1200.webp 1200w, img/obra-01-gabarito-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="O mesmo terreno com o gabarito de madeira e linhas marcando as paredes da casa." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame" data-label="Fundação" data-etapa="2">
+                <picture><source srcset="img/obra-02-fundacao-v1-1200.avif 1200w, img/obra-02-fundacao-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-02-fundacao-v1.webp" srcset="img/obra-02-fundacao-v1-1200.webp 1200w, img/obra-02-fundacao-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="Fundação concretada no desenho da planta, com ferragens das colunas à espera." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame" data-label="Estrutura" data-etapa="2">
+                <picture><source srcset="img/obra-03-estrutura-v1-1200.avif 1200w, img/obra-03-estrutura-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-03-estrutura-v1.webp" srcset="img/obra-03-estrutura-v1-1200.webp 1200w, img/obra-03-estrutura-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="Colunas, vigas e paredes de tijolo subindo, com andaimes na frente." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame" data-label="Cobertura" data-etapa="3">
+                <picture><source srcset="img/obra-04-cobertura-v1-1200.avif 1200w, img/obra-04-cobertura-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-04-cobertura-v1.webp" srcset="img/obra-04-cobertura-v1-1200.webp 1200w, img/obra-04-cobertura-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="A casa fechada em tijolo e concreto, com a laje pronta, no fim da tarde." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame" data-label="Acabamento" data-etapa="3">
+                <picture><source srcset="img/obra-05-acabamento-v1-1200.avif 1200w, img/obra-05-acabamento-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-05-acabamento-v1.webp" srcset="img/obra-05-acabamento-v1-1200.webp 1200w, img/obra-05-acabamento-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="A casa com reboco, ripas de madeira, pedra, porta e janelas instaladas; o jardim ainda é terra." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame" data-label="Jardim" data-etapa="4">
+                <picture><source srcset="img/obra-06-pronta-entardecer-v1-1200.avif 1200w, img/obra-06-pronta-entardecer-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-06-pronta-entardecer-v1.webp" srcset="img/obra-06-pronta-entardecer-v1-1200.webp 1200w, img/obra-06-pronta-entardecer-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="A casa pronta, com grama, jardim e calçada, na hora azul." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+              <li class="obra__frame obra__frame--luz" data-label="Luz acesa" data-etapa="4">
+                <picture><source srcset="img/obra-07-noite-v1-1200.avif 1200w, img/obra-07-noite-v1.avif 2048w" sizes="(max-width: 640px) 250vw, 100vw" type="image/avif"><img src="img/obra-07-noite-v1.webp" srcset="img/obra-07-noite-v1-1200.webp 1200w, img/obra-07-noite-v1.webp 2048w" sizes="(max-width: 640px) 250vw, 100vw" width="2048" height="1152" alt="A mesma casa à noite, com todas as luzes acesas." loading="lazy" decoding="async" data-provisorio></picture>
+              </li>
+            </ol>
+            <!-- A fiada: a linha dourada que sobe na frente de cada etapa nova. -->
+            <div class="obra__fiada" aria-hidden="true"><span class="obra__fiada-rotulo" data-obra-rotulo>Gabarito</span></div>
+            <div class="obra__veil" aria-hidden="true"></div>
+            <div class="obra__copy">
+              <div class="obra__etapas" data-obra-etapas>
+                <article class="obra__etapa" aria-labelledby="etapa-1">
+                  <p class="obra__num">Etapa 1</p>
+                  <h3 class="obra__titulo" id="etapa-1">Conversa e orçamento</h3>
+                  <p class="body obra__texto">Você conta o que precisa. Já tem terreno? Construímos nele. Ainda não tem? Mostramos as casas prontas.</p>
+                </article>
+                <article class="obra__etapa" aria-labelledby="etapa-2">
+                  <p class="obra__num">Etapa 2</p>
+                  <h3 class="obra__titulo" id="etapa-2">Projeto e aprovação</h3>
+                  <p class="body obra__texto">A casa sai no papel e em 3D antes da primeira estaca, e cuidamos da papelada da Caixa junto.</p>
+                </article>
+                <article class="obra__etapa" aria-labelledby="etapa-3">
+                  <p class="obra__num">Etapa 3</p>
+                  <h3 class="obra__titulo" id="etapa-3">Fundação e estrutura</h3>
+                  <p class="body obra__texto">Equipe própria na obra, acompanhada de perto da fundação à laje.</p>
+                </article>
+                <article class="obra__etapa" aria-labelledby="etapa-4">
+                  <p class="obra__num">Etapa 4</p>
+                  <h3 class="obra__titulo" id="etapa-4">Acabamento</h3>
+                  <p class="body obra__texto">Reboco, revestimentos, portas, janelas e pintura, com materiais de qualidade.</p>
+                </article>
+                <article class="obra__etapa" aria-labelledby="etapa-5">
+                  <p class="obra__num">Etapa 5</p>
+                  <h3 class="obra__titulo" id="etapa-5">Entrega das chaves</h3>
+                  <p class="body obra__texto">O jardim no lugar, a vistoria feita, a luz acesa. A casa é sua.</p>
+                </article>
               </div>
             </div>
-
-            <aside class="hero__facts hero__in" aria-label="Diferenciais">
-              <ul class="facts" role="list">
-                <li class="fact">
-                  <svg class="icon icon--24" aria-hidden="true"><use href="#i-landmark"/></svg>
-                  <p><strong class="fact__value">Caixa</strong> <span class="fact__label">Financiamento habitacional</span></p>
-                </li>
-                <li class="fact">
-                  <svg class="icon icon--24" aria-hidden="true"><use href="#i-presentation"/></svg>
-                  <p><strong class="fact__value">3D</strong> <span class="fact__label">A casa vista antes da obra</span></p>
-                </li>
-                <li class="fact">
-                  <svg class="icon icon--24" aria-hidden="true"><use href="#i-shield-check"/></svg>
-                  <p><strong class="fact__value">100%</strong> <span class="fact__label">Obra acompanhada de perto</span></p>
-                </li>
-              </ul>
-            </aside>
+            <!-- A régua: mostra onde a obra está e leva direto a cada etapa. -->
+            <nav class="obra__regua" aria-label="Etapas da obra" data-obra-regua hidden>
+              <span class="obra__regua-trilho" aria-hidden="true"><span class="obra__regua-fill"></span></span>
+              <ol class="obra__regua-lista" role="list">
+                <li><button type="button" data-etapa="0"><span class="obra__regua-ponto" aria-hidden="true"></span><span class="obra__regua-nome">Conversa</span></button></li>
+                <li><button type="button" data-etapa="1"><span class="obra__regua-ponto" aria-hidden="true"></span><span class="obra__regua-nome">Projeto</span></button></li>
+                <li><button type="button" data-etapa="2"><span class="obra__regua-ponto" aria-hidden="true"></span><span class="obra__regua-nome">Estrutura</span></button></li>
+                <li><button type="button" data-etapa="3"><span class="obra__regua-ponto" aria-hidden="true"></span><span class="obra__regua-nome">Acabamento</span></button></li>
+                <li><button type="button" data-etapa="4"><span class="obra__regua-ponto" aria-hidden="true"></span><span class="obra__regua-nome">Chaves</span></button></li>
+              </ol>
+            </nav>
           </div>
         </div>
       </section>
 
-      <!-- ================= SOBRE ================= -->
-      <section class="panel sobre" id="sobre" aria-labelledby="sobre-titulo">
-        <div class="sobre__text">
-          <header class="section-head">
-            <p data-reveal class="overline">Sobre a DF Construções</p>
-            <h2 data-reveal class="h2" id="sobre-titulo">Sua casa nas mãos<br> <em>de quem entende.</em></h2>
-            <p data-reveal class="body section-head__text"><span class="t-desk">Somos uma construtora de Rio Branco.<br> Vendemos casas prontas construídas por nós, construímos no seu terreno e cuidamos de todo o financiamento pela Caixa.</span><span class="t-mob">Casas prontas, obra no seu terreno e financiamento pela Caixa.</span></p>
-          </header>
-          <ul class="features" role="list">
-            <li class="feature" data-reveal><svg class="icon icon--32" aria-hidden="true"><use href="#i-users"/></svg><span>Equipe própria</span></li>
-            <li class="feature" data-reveal><svg class="icon icon--32" aria-hidden="true"><use href="#i-boxes"/></svg><span>Materiais de qualidade</span></li>
-            <li class="feature" data-reveal><svg class="icon icon--32" aria-hidden="true"><use href="#i-hard-hat"/></svg><span>Obra acompanhada de perto</span></li>
-          </ul>
-        </div>
-        <picture class="sobre__media" data-reveal>
-          <source srcset="img/sobre-v2.avif" type="image/avif">
-          <img src="img/sobre-v2.webp" width="1280" height="1024" alt="Casa em construção com estrutura de concreto, pedreiros assentando tijolos e um mestre de obras de capacete" loading="lazy" decoding="async" data-provisorio>
-        </picture>
-      </section>
-
-      <!-- ================= SERVIÇOS ================= -->
+      <!-- ================= SERVIÇOS =================
+           Os dois caminhos viram oferta (duas colunas desiguais, foto que abre de baixo para
+           cima); Caixa e 3D entram como apoio, sem card. -->
       <section class="servicos" id="servicos" aria-labelledby="servicos-titulo">
         <div class="section-row">
-          <header class="section-head">
-            <p data-reveal class="overline">Nossos serviços</p>
-            <h2 data-reveal class="h2" id="servicos-titulo">Da planta à chave,<br> <em>com uma equipe só.</em></h2>
-          </header>
-          <p data-reveal class="body section-head__text"><span class="t-desk">Casas prontas construídas por nós ou a sua casa no seu terreno, com financiamento pela Caixa em várias modalidades.</span><span class="t-mob">Casa pronta ou construída no seu terreno, com financiamento pela Caixa.</span></p>
+          <h2 data-reveal class="h2" id="servicos-titulo">Da planta à chave,<br> <em>com uma equipe só.</em></h2>
+          <p data-reveal class="body section-head__text">Escolha o caminho. O resto, da papelada da Caixa à vistoria final, fica com a gente.</p>
         </div>
-        <ul class="service-grid" role="list">
-          <li class="service" data-reveal>
-            <picture class="service__media"><source srcset="img/servico-casa-pronta-v1.avif" type="image/avif"><img src="img/servico-casa-pronta-v1.webp" width="640" height="492" alt="" loading="lazy" decoding="async" data-provisorio></picture>
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-key-round"/></svg>
-            <h3 class="h5">Casas prontas para morar</h3>
-            <p class="body service__text">Casas construídas pela DF, prontas para você se mudar.</p>
-          </li>
-          <li class="service" data-reveal>
-            <picture class="service__media"><source srcset="img/servico-construcao-v1.avif" type="image/avif"><img src="img/servico-construcao-v1.webp" width="640" height="710" alt="" loading="lazy" decoding="async" data-provisorio></picture>
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-hard-hat"/></svg>
-            <h3 class="h5">Construção no seu terreno</h3>
-            <p class="body service__text">Da fundação ao acabamento, com alto padrão e prazo combinado.</p>
-          </li>
-          <li class="service" data-reveal>
-            <picture class="service__media"><source srcset="img/servico-financiamento-v1.avif" type="image/avif"><img src="img/servico-financiamento-v1.webp" width="640" height="640" alt="" loading="lazy" decoding="async" data-provisorio></picture>
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-landmark"/></svg>
-            <h3 class="h5">Financiamento pela Caixa</h3>
-            <p class="body service__text">Minha Casa, Minha Vida e outras modalidades, com assessoria completa.</p>
-          </li>
-          <li class="service" data-reveal>
-            <picture class="service__media"><source srcset="img/servico-projeto-3d-v1.avif" type="image/avif"><img src="img/servico-projeto-3d-v1.webp" width="640" height="710" alt="" loading="lazy" decoding="async" data-provisorio></picture>
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-presentation"/></svg>
-            <h3 class="h5">Projeto arquitetônico e 3D</h3>
-            <p class="body service__text">Projetos personalizados e imagens realistas do seu futuro lar.</p>
-          </li>
-        </ul>
-      </section>
-
-      <!-- ================= PROJETOS ================= -->
-      <section class="projetos" id="projetos" aria-labelledby="projetos-titulo">
-        <div class="section-row">
-          <header class="section-head">
-            <p data-reveal class="overline">Projetos</p>
-            <h2 data-reveal class="h2" id="projetos-titulo">Obras que se tornam <em>lares.</em></h2>
-          </header>
-          <div class="filters" role="group" aria-label="Filtrar projetos" data-filters>
-            <span class="filters__indicator" aria-hidden="true" data-filter-indicator></span>
-            <button class="filter" type="button" aria-pressed="true" data-filter="todos">Todos</button>
-            <button class="filter" type="button" aria-pressed="false" data-filter="execucao">Em execução</button>
-            <button class="filter" type="button" aria-pressed="false" data-filter="entregue">Entregues</button>
-            <button class="filter" type="button" aria-pressed="false" data-filter="3d">Projetos 3D</button>
+        <!-- Quatro serviços, um palco: cada aba troca a foto da mesma casa (pronta, em obra,
+             a chave sobre a planta, a maquete). No desktop as abas andam sozinhas até a pessoa
+             tocar nelas (a linha dourada mostra o tempo); no celular só andam quando tocadas. -->
+        <div class="abas" data-abas>
+          <div class="abas__lista" role="tablist" aria-label="Serviços da DF" aria-orientation="vertical">
+            <button class="aba" type="button" role="tab" id="aba-pronta" aria-controls="painel-pronta" aria-selected="true" aria-labelledby="aba-pronta-t" aria-describedby="aba-pronta-d">
+              <svg class="icon icon--24" aria-hidden="true"><use href="#i-key-round"/></svg>
+              <span class="aba__titulo" id="aba-pronta-t">Casa pronta para morar</span>
+              <span class="aba__texto" id="aba-pronta-d">Casas construídas pela DF, prontas para você se mudar. Visite, escolha e financie.</span>
+            </button>
+            <button class="aba" type="button" role="tab" id="aba-terreno" aria-controls="painel-terreno" aria-selected="false" aria-labelledby="aba-terreno-t" aria-describedby="aba-terreno-d" tabindex="-1">
+              <svg class="icon icon--24" aria-hidden="true"><use href="#i-hard-hat"/></svg>
+              <span class="aba__titulo" id="aba-terreno-t">Construção no seu terreno</span>
+              <span class="aba__texto" id="aba-terreno-d">Da fundação ao acabamento, com prazo combinado e a obra acompanhada de perto.</span>
+            </button>
+            <button class="aba" type="button" role="tab" id="aba-financiamento" aria-controls="painel-financiamento" aria-selected="false" aria-labelledby="aba-financiamento-t" aria-describedby="aba-financiamento-d" tabindex="-1">
+              <svg class="icon icon--24" aria-hidden="true"><use href="#i-landmark"/></svg>
+              <span class="aba__titulo" id="aba-financiamento-t">Financiamento pela Caixa</span>
+              <span class="aba__texto" id="aba-financiamento-d">Minha Casa, Minha Vida e outras modalidades, com assessoria completa do pedido à assinatura.</span>
+            </button>
+            <button class="aba" type="button" role="tab" id="aba-projeto" aria-controls="painel-projeto" aria-selected="false" aria-labelledby="aba-projeto-t" aria-describedby="aba-projeto-d" tabindex="-1">
+              <svg class="icon icon--24" aria-hidden="true"><use href="#i-presentation"/></svg>
+              <span class="aba__titulo" id="aba-projeto-t">Projeto arquitetônico e 3D</span>
+              <span class="aba__texto" id="aba-projeto-d">Projeto personalizado e imagens realistas da sua casa antes da primeira estaca.</span>
+            </button>
+          </div>
+          <div class="abas__palco">
+            <figure class="painel-servico is-active" role="tabpanel" id="painel-pronta" aria-labelledby="aba-pronta" tabindex="0">
+              <picture><source srcset="img/servico-pronta-v1-800.avif 800w, img/servico-pronta-v1.avif 1400w" sizes="(max-width: 1024px) 92vw, 54vw" type="image/avif"><img src="img/servico-pronta-v1.webp" srcset="img/servico-pronta-v1-800.webp 800w, img/servico-pronta-v1.webp 1400w" sizes="(max-width: 1024px) 92vw, 54vw" width="1400" height="788" alt="Sala e jantar integrados de uma casa pronta, com piso claro, parede de ripas de madeira e portas de vidro abertas para o jardim." loading="lazy" decoding="async" data-provisorio></picture>
+            </figure>
+            <figure class="painel-servico" role="tabpanel" id="painel-terreno" aria-labelledby="aba-terreno" tabindex="0">
+              <picture><source srcset="img/servico-terreno-v1-800.avif 800w, img/servico-terreno-v1.avif 1400w" sizes="(max-width: 1024px) 92vw, 54vw" type="image/avif"><img src="img/servico-terreno-v1.webp" srcset="img/servico-terreno-v1-800.webp 800w, img/servico-terreno-v1.webp 1400w" sizes="(max-width: 1024px) 92vw, 54vw" width="1400" height="788" alt="Casa em construção num terreno, com colunas, paredes de tijolo e andaimes." loading="lazy" decoding="async" data-provisorio></picture>
+            </figure>
+            <figure class="painel-servico" role="tabpanel" id="painel-financiamento" aria-labelledby="aba-financiamento" tabindex="0">
+              <picture><source srcset="img/servico-financiamento-v1-800.avif 800w, img/servico-financiamento-v1.avif 1400w" sizes="(max-width: 1024px) 92vw, 54vw" type="image/avif"><img src="img/servico-financiamento-v1.webp" srcset="img/servico-financiamento-v1-800.webp 800w, img/servico-financiamento-v1.webp 1400w" sizes="(max-width: 1024px) 92vw, 54vw" width="1400" height="1050" alt="Chaves novas sobre a planta da casa, na mesa de madeira da sala, ao lado de uma pasta de contrato e uma caneta." loading="lazy" decoding="async" data-provisorio></picture>
+            </figure>
+            <figure class="painel-servico" role="tabpanel" id="painel-projeto" aria-labelledby="aba-projeto" tabindex="0">
+              <picture><source srcset="img/servico-projeto-v1-800.avif 800w, img/servico-projeto-v1.avif 1400w" sizes="(max-width: 1024px) 92vw, 54vw" type="image/avif"><img src="img/servico-projeto-v1.webp" srcset="img/servico-projeto-v1-800.webp 800w, img/servico-projeto-v1.webp 1400w" sizes="(max-width: 1024px) 92vw, 54vw" width="1400" height="1050" alt="Maquete branca e de madeira da casa sobre a planta do terreno, numa mesa de estúdio." loading="lazy" decoding="async" data-provisorio></picture>
+            </figure>
           </div>
         </div>
-        <p class="visually-hidden" aria-live="polite" data-filter-status></p>
-        <ul class="project-grid" role="list" data-projects>
-          <li class="project" data-status="entregue" data-reveal>
-            <div class="project__media">
-              <picture>
-                <source srcset="img/projeto-alphaville-v2.avif" type="image/avif">
-                <img src="img/projeto-alphaville-v2.webp" width="800" height="616" alt="Fachada de vidro da Residência Alphaville iluminada ao entardecer" loading="lazy" decoding="async" data-provisorio>
-              </picture>
-              <span class="tag tag--success"><svg class="icon icon--16" aria-hidden="true"><use href="#i-check"/></svg>Entregue</span>
-            </div>
-            <div class="project__body">
-              <h3 class="h5" data-provisorio>Residência Alphaville</h3>
-              <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Condomínio Via Parque</span></p>
-            </div>
-          </li>
-          <li class="project" data-status="execucao" data-reveal>
-            <div class="project__media">
-              <picture>
-                <source srcset="img/projeto-bela-vista-v2.avif" type="image/avif">
-                <img src="img/projeto-bela-vista-v2.webp" width="800" height="616" alt="Estrutura de concreto e andaimes da Residência Bela Vista em obra" loading="lazy" decoding="async" data-provisorio>
-              </picture>
-              <span class="tag tag--warning"><svg class="icon icon--16" aria-hidden="true"><use href="#i-clock"/></svg>Em execução</span>
-            </div>
-            <div class="project__body">
-              <h3 class="h5" data-provisorio>Residência Bela Vista</h3>
-              <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Bairro Bela Vista</span></p>
-            </div>
-          </li>
-          <li class="project" data-status="entregue" data-reveal>
-            <div class="project__media">
-              <picture>
-                <source srcset="img/projeto-jardim-europa-v2.avif" type="image/avif">
-                <img src="img/projeto-jardim-europa-v2.webp" width="800" height="616" alt="Residência Jardim Europa com piscina, palmeiras e fachada iluminada" loading="lazy" decoding="async" data-provisorio>
-              </picture>
-              <span class="tag tag--success"><svg class="icon icon--16" aria-hidden="true"><use href="#i-check"/></svg>Entregue</span>
-            </div>
-            <div class="project__body">
-              <h3 class="h5" data-provisorio>Residência Jardim Europa</h3>
-              <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Condomínio Jardim Europa</span></p>
-            </div>
-          </li>
-          <li class="project" data-status="3d" data-reveal>
-            <div class="project__media">
-              <picture>
-                <source srcset="img/projeto-solar-v2.avif" type="image/avif">
-                <img src="img/projeto-solar-v2.webp" width="800" height="616" alt="Imagem em 3D da Residência Solar, de fachada escura com porta de madeira" loading="lazy" decoding="async" data-provisorio>
-              </picture>
-              <span class="tag tag--info"><svg class="icon icon--16" aria-hidden="true"><use href="#i-box"/></svg>Projeto 3D</span>
-            </div>
-            <div class="project__body">
-              <h3 class="h5" data-provisorio>Residência Solar</h3>
-              <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Bairro Estação Experimental</span></p>
-            </div>
-          </li>
-        </ul>
       </section>
 
-      <!-- ================= COMO TRABALHAMOS ================= -->
-      <section class="panel processo" id="como-trabalhamos" aria-labelledby="processo-titulo">
-        <header class="section-head">
-          <p data-reveal class="overline">Como trabalhamos</p>
-          <h2 data-reveal class="h2" id="processo-titulo">Um processo claro<br> <em>e transparente.</em></h2>
-        </header>
-        <!-- O trilho acende conforme a seção passa pela tela (PRI-06); o progresso vem do main.js. -->
-        <ol class="steps" role="list" data-timeline>
-          <li class="step">
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-message-circle"/></svg>
-            <span class="step__node" aria-hidden="true"></span>
-            <p class="step__label">Etapa 1</p>
-            <h3 class="step__title">Conversa e orçamento</h3>
-          </li>
-          <li class="step">
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-clipboard-check"/></svg>
-            <span class="step__node" aria-hidden="true"></span>
-            <p class="step__label">Etapa 2</p>
-            <h3 class="step__title">Projeto e aprovação</h3>
-          </li>
-          <li class="step">
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-brick-wall"/></svg>
-            <span class="step__node" aria-hidden="true"></span>
-            <p class="step__label">Etapa 3</p>
-            <h3 class="step__title">Fundação e estrutura</h3>
-          </li>
-          <li class="step">
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-paint-roller"/></svg>
-            <span class="step__node" aria-hidden="true"></span>
-            <p class="step__label">Etapa 4</p>
-            <h3 class="step__title">Acabamento</h3>
-          </li>
-          <li class="step">
-            <svg class="icon icon--32" aria-hidden="true"><use href="#i-key-round"/></svg>
-            <span class="step__node" aria-hidden="true"></span>
-            <p class="step__label">Etapa 5</p>
-            <h3 class="step__title">Entrega das chaves</h3>
-          </li>
-        </ol>
+      <section class="projetos" id="projetos" aria-labelledby="projetos-titulo">
+        <!-- ================= PROJETOS =================
+             Grade editorial de proporções variadas (BLO-09), parada: a única cena presa à
+             rolagem da página é a obra (MOT-01). Nas casas entregues, passar o mouse acende
+             as luzes, o mesmo gesto do fim da obra. -->
+        <div class="projetos__grade">
+          <header class="projetos__lead">
+            <h2 data-reveal class="h2" id="projetos-titulo">Obras que se tornam <em>lares.</em></h2>
+            <p data-reveal class="body">Casas entregues, em execução e em projeto, aqui em Rio Branco.</p>
+          </header>
+            <article class="project project--a project--acende">
+              <div class="project__media">
+                <picture><source srcset="img/projeto-alphaville-dia-v3-800.avif 800w, img/projeto-alphaville-dia-v3.avif 1600w" sizes="(max-width: 1024px) 92vw, 60vw" type="image/avif"><img src="img/projeto-alphaville-dia-v3.webp" srcset="img/projeto-alphaville-dia-v3-800.webp 800w, img/projeto-alphaville-dia-v3.webp 1600w" sizes="(max-width: 1024px) 92vw, 60vw" width="1600" height="900" alt="Casa térrea cinza-clara com painel de ripas de madeira e porta pivotante, ao entardecer, numa rua de condomínio." loading="lazy" decoding="async" data-provisorio></picture>
+                <picture class="project__noite" aria-hidden="true"><source data-srcset="img/projeto-alphaville-noite-v3-800.avif 800w, img/projeto-alphaville-noite-v3.avif 1600w" sizes="(max-width: 1024px) 92vw, 60vw" type="image/avif"><img data-src="img/projeto-alphaville-noite-v3.webp" data-srcset="img/projeto-alphaville-noite-v3-800.webp 800w, img/projeto-alphaville-noite-v3.webp 1600w" sizes="(max-width: 1024px) 92vw, 60vw" width="1600" height="900" alt="" loading="lazy" decoding="async" data-provisorio></picture>
+                <span class="tag tag--success"><svg class="icon icon--16" aria-hidden="true"><use href="#i-check"/></svg>Entregue</span>
+              </div>
+              <div class="project__body">
+                <h3 class="h5" data-provisorio>Residência Alphaville</h3>
+                <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Condomínio Via Parque</span></p>
+              </div>
+            </article>
+            <article class="project project--b">
+              <div class="project__media">
+                <picture><source srcset="img/projeto-bela-vista-v3-800.avif 800w, img/projeto-bela-vista-v3.avif 1100w" sizes="(max-width: 1024px) 92vw, 42vw" type="image/avif"><img src="img/projeto-bela-vista-v3.webp" srcset="img/projeto-bela-vista-v3-800.webp 800w, img/projeto-bela-vista-v3.webp 1100w" sizes="(max-width: 1024px) 92vw, 42vw" width="1100" height="1375" alt="Casa térrea em obra, com pilares e vigas de concreto, paredes de tijolo, laje escorada e andaime na frente." loading="lazy" decoding="async" data-provisorio></picture>
+                <span class="tag tag--warning"><svg class="icon icon--16" aria-hidden="true"><use href="#i-clock"/></svg>Em execução</span>
+              </div>
+              <div class="project__body">
+                <h3 class="h5" data-provisorio>Residência Bela Vista</h3>
+                <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Bairro Bela Vista</span></p>
+              </div>
+            </article>
+            <article class="project project--c project--acende">
+              <div class="project__media">
+                <picture><source srcset="img/projeto-jardim-europa-dia-v3-800.avif 800w, img/projeto-jardim-europa-dia-v3.avif 1600w" sizes="(max-width: 1024px) 92vw, 60vw" type="image/avif"><img src="img/projeto-jardim-europa-dia-v3.webp" srcset="img/projeto-jardim-europa-dia-v3-800.webp 800w, img/projeto-jardim-europa-dia-v3.webp 1600w" sizes="(max-width: 1024px) 92vw, 60vw" width="1600" height="900" alt="Casa térrea branca com volume de pedra e varanda de forro de madeira, jardim tropical, rua molhada depois da chuva." loading="lazy" decoding="async" data-provisorio></picture>
+                <picture class="project__noite" aria-hidden="true"><source data-srcset="img/projeto-jardim-europa-noite-v3-800.avif 800w, img/projeto-jardim-europa-noite-v3.avif 1600w" sizes="(max-width: 1024px) 92vw, 60vw" type="image/avif"><img data-src="img/projeto-jardim-europa-noite-v3.webp" data-srcset="img/projeto-jardim-europa-noite-v3-800.webp 800w, img/projeto-jardim-europa-noite-v3.webp 1600w" sizes="(max-width: 1024px) 92vw, 60vw" width="1600" height="900" alt="" loading="lazy" decoding="async" data-provisorio></picture>
+                <span class="tag tag--success"><svg class="icon icon--16" aria-hidden="true"><use href="#i-check"/></svg>Entregue</span>
+              </div>
+              <div class="project__body">
+                <h3 class="h5" data-provisorio>Residência Jardim Europa</h3>
+                <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Condomínio Jardim Europa</span></p>
+              </div>
+            </article>
+            <article class="project project--d">
+              <div class="project__media">
+                <picture><source srcset="img/projeto-solar-v4-800.avif 800w, img/projeto-solar-v4.avif 1600w" sizes="(max-width: 1024px) 92vw, 60vw" type="image/avif"><img src="img/projeto-solar-v4.webp" srcset="img/projeto-solar-v4-800.webp 800w, img/projeto-solar-v4.webp 1600w" sizes="(max-width: 1024px) 92vw, 60vw" width="1600" height="900" alt="Maquete digital em 3D, vista do alto, de uma casa térrea grafite com laje de concreto em balanço, ripas de madeira e garagem coberta, ao anoitecer." loading="lazy" decoding="async" data-provisorio></picture>
+                <span class="tag tag--info"><svg class="icon icon--16" aria-hidden="true"><use href="#i-box"/></svg>Projeto 3D</span>
+              </div>
+              <div class="project__body">
+                <h3 class="h5" data-provisorio>Residência Solar</h3>
+                <p class="project__place"><svg class="icon icon--16" aria-hidden="true"><use href="#i-map-pin"/></svg><span data-provisorio>Bairro Estação Experimental</span></p>
+              </div>
+            </article>
+          <div class="projetos__fim">
+            <p class="projetos__fim-texto">A próxima pode ser <em>a sua.</em></p>
+            <a class="btn btn--secondary btn--lg btn--icon" href="https://ig.me/m/df.construcoees" data-contato>
+              Solicitar orçamento
+              <svg class="icon icon--16 btn__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+        </div>
       </section>
 
       <!-- ================= DEPOIMENTOS ================= -->
       <section class="panel depoimentos" id="depoimentos" aria-labelledby="depoimentos-titulo">
-        <header class="section-head">
-          <p data-reveal class="overline">Depoimentos</p>
+        <!-- Uma pilha de cartas: a de cima fala, as de trás esperam. Arrastar ou as setas
+             embaralham (a de cima vai para o fundo). Sem JS, as falas ficam em coluna. -->
+        <header class="depoimentos__head">
           <h2 data-reveal class="h2" id="depoimentos-titulo">Quem construiu<br> <em>com a gente.</em></h2>
+          <div class="pilha__controles" data-pilha-controles hidden>
+            <button class="pilha__btn" type="button" data-pilha-prev>
+              <svg class="icon icon--24" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+              <span class="visually-hidden">Depoimento anterior</span>
+            </button>
+            <button class="pilha__btn" type="button" data-pilha-next>
+              <svg class="icon icon--24" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              <span class="visually-hidden">Próximo depoimento</span>
+            </button>
+          </div>
         </header>
-        <div class="carousel" data-carousel>
-          <button class="carousel__arrow" type="button" data-carousel-prev hidden>
-            <svg class="icon icon--24" aria-hidden="true"><use href="#i-chevron-left"/></svg>
-            <span class="visually-hidden">Depoimento anterior</span>
-          </button>
-          <ul class="carousel__track" role="list" tabindex="0" aria-label="Depoimentos de clientes" data-carousel-track>
-            <li class="testimonial" data-reveal data-provisorio>
-              <div class="testimonial__top">
-                <p class="stars" role="img" aria-label="Nota 5 de 5"><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg></p>
-                <blockquote class="testimonial__quote"><p>“Equipe muito profissional, sempre transparente e atenta aos detalhes. Nossa casa ficou exatamente como sonhávamos.”</p></blockquote>
-              </div>
-              <p class="testimonial__author">
-                <picture><source srcset="img/depoimento-juliana-v1.avif" type="image/avif"><img src="img/depoimento-juliana-v1.webp" width="66" height="66" alt="" loading="lazy" decoding="async"></picture>
-                Juliana Mendes
-              </p>
-            </li>
-            <li class="testimonial" data-reveal data-provisorio>
-              <div class="testimonial__top">
-                <p class="stars" role="img" aria-label="Nota 5 de 5"><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg></p>
-                <blockquote class="testimonial__quote"><p>“Do primeiro atendimento à entrega das chaves, tudo muito organizado. Recomendo a DF Construções de olhos fechados.”</p></blockquote>
-              </div>
-              <p class="testimonial__author">
-                <picture><source srcset="img/depoimento-marcos-v1.avif" type="image/avif"><img src="img/depoimento-marcos-v1.webp" width="66" height="66" alt="" loading="lazy" decoding="async"></picture>
-                Marcos Oliveira
-              </p>
-            </li>
-            <li class="testimonial" data-reveal data-provisorio>
-              <div class="testimonial__top">
-                <p class="stars" role="img" aria-label="Nota 5 de 5"><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg></p>
-                <blockquote class="testimonial__quote"><p>“Qualidade impecável no acabamento e respeito ao prazo. Foi uma ótima experiência do início ao fim.”</p></blockquote>
-              </div>
-              <p class="testimonial__author">
-                <picture><source srcset="img/depoimento-karina-v1.avif" type="image/avif"><img src="img/depoimento-karina-v1.webp" width="66" height="66" alt="" loading="lazy" decoding="async"></picture>
-                Karina Souza
-              </p>
-            </li>
-          </ul>
-          <button class="carousel__arrow" type="button" data-carousel-next hidden>
-            <svg class="icon icon--24" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-            <span class="visually-hidden">Próximo depoimento</span>
-          </button>
-          <div class="carousel__dots" data-carousel-dots hidden></div>
-        </div>
+        <ul class="pilha" role="list" aria-label="Depoimentos de clientes" data-pilha>
+          <li class="carta" data-carta data-provisorio>
+            <p class="stars" role="img" aria-label="Nota 5 de 5"><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg></p>
+            <blockquote class="carta__fala"><p>“Do primeiro atendimento à entrega das chaves, tudo muito organizado. Recomendo a DF Construções de olhos fechados.”</p></blockquote>
+            <p class="carta__autor"><picture><source srcset="img/depoimento-marcos-v1.avif" type="image/avif"><img src="img/depoimento-marcos-v1.webp" width="66" height="66" alt="" loading="lazy" decoding="async"></picture><span>Marcos Oliveira</span></p>
+          </li>
+          <li class="carta" data-carta data-provisorio>
+            <p class="stars" role="img" aria-label="Nota 5 de 5"><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg></p>
+            <blockquote class="carta__fala"><p>“Equipe muito profissional, sempre transparente e atenta aos detalhes. Nossa casa ficou exatamente como sonhávamos.”</p></blockquote>
+            <p class="carta__autor"><picture><source srcset="img/depoimento-juliana-v1.avif" type="image/avif"><img src="img/depoimento-juliana-v1.webp" width="66" height="66" alt="" loading="lazy" decoding="async"></picture><span>Juliana Mendes</span></p>
+          </li>
+          <li class="carta" data-carta data-provisorio>
+            <p class="stars" role="img" aria-label="Nota 5 de 5"><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg><svg class="icon icon--16"><use href="#i-star"/></svg></p>
+            <blockquote class="carta__fala"><p>“Qualidade impecável no acabamento e respeito ao prazo. Foi uma ótima experiência do início ao fim.”</p></blockquote>
+            <p class="carta__autor"><picture><source srcset="img/depoimento-karina-v1.avif" type="image/avif"><img src="img/depoimento-karina-v1.webp" width="66" height="66" alt="" loading="lazy" decoding="async"></picture><span>Karina Souza</span></p>
+          </li>
+        </ul>
+        <p class="visually-hidden" aria-live="polite" data-pilha-status></p>
       </section>
 
-      <!-- ================= CTA ================= -->
-      <section class="cta" id="contato" aria-labelledby="cta-titulo">
-        <picture class="cta__media">
-          <source srcset="img/cta-interior-v2.avif" type="image/avif">
-          <img src="img/cta-interior-v2.webp" width="1536" height="614" alt="" loading="lazy" decoding="async" data-provisorio>
-        </picture>
-        <div class="cta__content" data-reveal>
-          <h2 class="h2" id="cta-titulo">Vamos construir<br> <em>a sua casa?</em></h2>
-          <p class="body cta__text"><span class="t-desk">Fale com a nossa equipe, simule o financiamento pela Caixa e receba um orçamento sem compromisso.</span><span class="t-mob">Fale com a nossa equipe e receba um orçamento sem compromisso.</span></p>
-          <a class="btn btn--primary btn--lg btn--icon cta__button" href="https://ig.me/m/df.construcoees" data-contato data-contact-cta>
-            Solicitar orçamento
-            <svg class="icon icon--16 btn__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-          </a>
+      <!-- ================= FECHAMENTO =================
+           A porta da mesma casa, acesa, de perto: a câmera chega até ela (zoom 1,08 → 1 com
+           a rolagem) e para. O pedido de orçamento segura até o fim; o rodapé mora no palco
+           para não sobrar rolagem depois do botão. -->
+      <section class="contato" id="contato" aria-labelledby="cta-titulo" data-sc-act="pin" data-sc-span="1.3" data-contato-act>
+        <div class="contato__stage" data-sc-stage>
+          <picture class="contato__media">
+            <source srcset="img/porta-noite-v1-1000.avif 1000w, img/porta-noite-v1.avif 2048w" sizes="(max-width: 640px) 220vw, 100vw" type="image/avif">
+            <img src="img/porta-noite-v1.webp" srcset="img/porta-noite-v1-1000.webp 1000w, img/porta-noite-v1.webp 2048w" sizes="(max-width: 640px) 220vw, 100vw" width="2048" height="1152" alt="" loading="lazy" decoding="async" data-provisorio>
+          </picture>
+          <div class="contato__veil" aria-hidden="true"></div>
+          <div class="contato__content">
+            <h2 class="h2" id="cta-titulo">Vamos construir<br> <em>a sua casa?</em></h2>
+            <p class="body contato__text"><span class="t-desk">Fale com a nossa equipe, simule o financiamento pela Caixa e receba um orçamento sem compromisso.</span><span class="t-mob">Fale com a nossa equipe e receba um orçamento sem compromisso.</span></p>
+            <a class="btn btn--primary btn--lg btn--icon" href="https://ig.me/m/df.construcoees" data-contato data-contact-cta>
+              Solicitar orçamento
+              <svg class="icon icon--16 btn__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+          <footer class="footer contato__footer">
+            <div class="footer__brand">
+              <a class="footer__logo" href="./" aria-label="DF Construções, página inicial">
+                <img src="img/logo.svg" width="338" height="348" alt="">
+              </a>
+              <p class="footer__slogan">Construindo qualidade<br> e realizando sonhos.</p>
+            </div>
+            <nav class="footer__nav" aria-label="Rodapé">
+              <ul role="list">
+                <li><a href="#inicio">Início</a></li>
+                <li><a href="#sobre">Sobre</a></li>
+                <li><a href="#como-trabalhamos">Como trabalhamos</a></li>
+                <li><a href="#servicos">Serviços</a></li>
+                <li><a href="#projetos">Projetos</a></li>
+                <li><a href="#contato">Contato</a></li>
+              </ul>
+            </nav>
+            <div class="footer__end">
+              <a class="social" href="https://www.instagram.com/df.construcoees/" rel="noopener" target="_blank">
+                <svg class="icon icon--24" aria-hidden="true"><use href="#i-instagram"/></svg>
+                <span class="visually-hidden">Instagram da DF Construções (abre em nova aba)</span>
+              </a>
+              <p class="footer__copy">© 2026 DF Construções.<br> Todos os direitos reservados.</p>
+            </div>
+          </footer>
         </div>
       </section>
     </main>
-
-    <footer class="footer">
-      <div class="footer__brand">
-        <a class="footer__logo" href="./" aria-label="DF Construções, página inicial">
-          <img src="img/logo.svg" width="338" height="348" alt="">
-        </a>
-        <p class="footer__slogan">Construindo qualidade<br> e realizando sonhos.</p>
-      </div>
-      <nav class="footer__nav" aria-label="Rodapé">
-        <ul role="list">
-          <li><a href="#inicio">Início</a></li>
-          <li><a href="#sobre">Sobre</a></li>
-          <li><a href="#servicos">Serviços</a></li>
-          <li><a href="#projetos">Projetos</a></li>
-          <li><a href="#como-trabalhamos">Como trabalhamos</a></li>
-          <li><a href="#contato">Contato</a></li>
-        </ul>
-      </nav>
-      <div class="footer__end">
-        <a class="social" href="https://www.instagram.com/df.construcoees/" rel="noopener" target="_blank">
-          <svg class="icon icon--24" aria-hidden="true"><use href="#i-instagram"/></svg>
-          <span class="visually-hidden">Instagram da DF Construções (abre em nova aba)</span>
-        </a>
-        <p class="footer__copy">© 2026 DF Construções.<br> Todos os direitos reservados.</p>
-      </div>
-    </footer>
   </div>
 </body>
 </html>
