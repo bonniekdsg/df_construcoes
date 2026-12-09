@@ -48,27 +48,10 @@ encode() {
   echo "$2  $(sips -g pixelWidth -g pixelHeight "$png" | awk '/pixel/{printf "%s ", $2}')"
 }
 
+# Hero, obra, porta e sala: tools/build-obra.sh (geradas pelo Nano Banana 3).
 J=juice
-encode $J/1.jpg  hero-v2       1536
-encode $J/1.jpg  hero-v2-768   768
-encode $J/2.jpg  sobre-v2      1280
-encode $J/13.jpg servico-casa-pronta-v1    640 70 50
-encode $J/3.jpg  servico-construcao-v1     640 70 50
-encode $J/14.jpg servico-financiamento-v1  640 70 50
-encode $J/4.jpg  servico-projeto-3d-v1     640 70 50
-encode $J/7.jpg  projeto-alphaville-v2     800
-encode $J/8.jpg  projeto-bela-vista-v2     800
-encode $J/9.jpg  projeto-jardim-europa-v2  800
-encode $J/10.jpg projeto-solar-v2          800
-encode $J/12.jpg cta-interior-v2           1536
 encode av1.png   depoimento-juliana-v1     132 86 70
 encode av2.png   depoimento-marcos-v1      132 86 70
 encode av3.png   depoimento-karina-v1      132 86 70
 
-# Fundo atrás da moldura: o desfoque e o escurecimento já saem prontos na imagem,
-# então a tela não paga filtro nenhum em tempo real (PRF).
-ffmpeg -loglevel error -y -i "$SRC/$J/0.jpg" -vf "scale=48:-2,gblur=sigma=1.5,scale=960:-2:flags=bicubic,gblur=sigma=10,eq=saturation=0.75,colorchannelmixer=rr=0.32:gg=0.32:bb=0.32" "$TMP/fundo.png"
-cwebp -quiet -q 60 -m 6 "$TMP/fundo.png" -o "$OUT/fundo-v1.webp"
-sips -s format avif -s formatOptions 40 "$TMP/fundo.png" --out "$OUT/fundo-v1.avif" >/dev/null
-echo "fundo-v1"
 ls -la "$OUT"

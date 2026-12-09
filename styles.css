@@ -50,8 +50,9 @@
   --blue-950: #14203a;
 
   /* ---------- Semânticos: cor ---------- */
-  --c-backdrop: var(--neutral-1000);
   --c-bg: var(--neutral-950);
+  /* Fora da moldura é o mesmo escuro de dentro: em tela grande não aparece faixa. */
+  --c-backdrop: var(--c-bg);
   --c-surface-1: var(--neutral-900);
   --c-surface-2: var(--neutral-850);
   --c-surface-3: var(--neutral-800);
@@ -88,6 +89,16 @@
   --g-hero-x: linear-gradient(90deg, rgb(11 11 13 / 0.86) 0%, rgb(11 11 13 / 0.66) 44%, rgb(11 11 13 / 0.2) 100%);
   --g-hero-y: linear-gradient(180deg, rgb(11 11 13 / 0.5) 0, rgb(11 11 13 / 0) 22%, rgb(11 11 13 / 0) 70%, rgb(11 11 13 / 1) 100%);
   --g-cta-x: linear-gradient(90deg, rgb(11 11 13 / 0.9) 0%, rgb(11 11 13 / 0.7) 50%, rgb(11 11 13 / 0.2) 100%);
+  /* Cenas da rolagem: lentes da obra e do fechamento, a fiada e a régua. */
+  --g-obra-veil:
+    linear-gradient(180deg, rgb(11 11 13 / 0) 52%, rgb(11 11 13 / 0.72) 78%, rgb(11 11 13 / 0.92) 100%),
+    linear-gradient(90deg, rgb(11 11 13 / 0.6) 0%, rgb(11 11 13 / 0) 46%);
+  --g-hero-mob: linear-gradient(180deg, rgb(11 11 13 / 0.88) 0%, rgb(11 11 13 / 0.8) 40%, rgb(11 11 13 / 0.36) 56%, rgb(11 11 13 / 0) 66%, rgb(11 11 13 / 0) 80%, var(--neutral-950) 100%);
+  --g-contato-base: linear-gradient(180deg, rgb(11 11 13 / 0) 58%, rgb(11 11 13 / 0.94) 100%);
+  --g-contato-mob: linear-gradient(180deg, var(--neutral-950) 0%, rgb(11 11 13 / 0) 18%, rgb(11 11 13 / 0) 72%, var(--neutral-950) 100%);
+  --g-fiada: linear-gradient(90deg, rgb(227 200 135 / 0) 0%, var(--gold-300) 18%, var(--gold-300) 82%, rgb(227 200 135 / 0) 100%);
+  --c-trilho: rgb(242 242 242 / 0.18);
+  --g-hero-x-tab: linear-gradient(90deg, rgb(11 11 13 / 0.9) 0%, rgb(11 11 13 / 0.8) 55%, rgb(11 11 13 / 0.45) 100%);
 
   /* ---------- Tipografia ---------- */
   --f-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
@@ -99,6 +110,8 @@
   --fs-body: 16px; --lh-body: 26px;
   --fs-small: 14px; --lh-small: 20px;
   --fs-fact: 28px;
+  --fs-aba: 24px; --lh-aba: 32px;
+  --fs-fala: 34px; --lh-fala: 42px;
   --ls-overline: 0.12em;
 
   /* ---------- Espaço, forma, camadas ---------- */
@@ -135,6 +148,17 @@
   --d-photo: 2400ms;
   --stagger: 120ms;
   --d-indicator: 400ms;
+  --d-palco: 900ms;
+  --d-carta: 600ms;
+  --d-carta-out: 420ms;
+  --d-acende: 900ms;
+  --d-photo-hover: 1200ms;
+
+  /* Estrela de avaliação é amarela, nunca a cor da marca (COR-18). */
+  --c-star: #fbbf24;
+  /* Cartas de trás da pilha: degraus entre a placa e a carta de cima, sem sombra. */
+  --c-carta-1: color-mix(in oklab, var(--c-surface-2) 62%, var(--c-surface-1));
+  --c-carta-2: color-mix(in oklab, var(--c-surface-2) 30%, var(--c-surface-1));
 
   color-scheme: dark;
 }
@@ -163,6 +187,8 @@
     --fs-display: clamp(40px, 12.4vw, 48px); --lh-display: 1.04;
     --fs-h2: 36px; --lh-h2: 40px;
     --fs-h5: 18px; --lh-h5: 24px;
+    --fs-aba: 20px; --lh-aba: 28px;
+    --fs-fala: 26px; --lh-fala: 32px;
     --fs-lead: 16px; --lh-lead: 24px;
     --fs-body: 16px; --lh-body: 24px;
     --fs-fact: 24px;
@@ -236,9 +262,6 @@ button { font: inherit; color: inherit; }
 .skip-link:focus-visible { transform: none; }
 
 /* ---------- Moldura ---------- */
-/* O fundo desfocado vem pronto do build: nenhum filtro em tempo real. */
-.backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.backdrop img { width: 100%; height: 100%; object-fit: cover; }
 .frame {
   position: relative;
   max-width: var(--frame-max);
@@ -248,7 +271,6 @@ button { font: inherit; color: inherit; }
   /* clip, não hidden: hidden criaria um contêiner de rolagem. */
   overflow: clip;
 }
-@media (max-width: 640px) { .backdrop { display: none; } }
 
 /* ---------- Ícones (ICO-03: 16 · 24 · 32) ---------- */
 .icon {
@@ -469,18 +491,17 @@ html:not(.js) .nav__link[aria-current] { background: var(--c-brand-hover); }
 /* Placas (panel) em degrau de superfície e seções abertas sobre o fundo, alternando. */
 main {
   display: grid;
+  /* minmax(0, 1fr): nenhum trilho largo (a obra no celular) pode alargar a coluna. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-sections);
   padding-bottom: var(--gutter);
 }
 main > section:not(.hero) { margin-inline: var(--gutter); }
-/* A placa seguinte encosta no hero, cuja base já esmaece no fundo. */
-.hero { margin-bottom: calc(var(--gutter) - var(--gap-sections)); }
 .panel {
   padding: var(--panel-pad);
   border-radius: var(--r-block);
   background: var(--c-surface-1);
 }
-.servicos, .projetos { padding-inline: var(--panel-pad); }
 .section-head { display: grid; gap: 20px; align-content: start; }
 .section-head__text { max-width: 52ch; }
 .section-row {
@@ -493,205 +514,445 @@ main > section:not(.hero) { margin-inline: var(--gutter); }
 }
 .section-row > .section-head__text { max-width: 40ch; }
 
-/* ---------- Hero (HER-01, HER-05) ---------- */
-/* A foto ocupa a moldura inteira; a lente escurece a esquerda para o texto. */
-.hero__frame {
-  position: relative;
-  isolation: isolate;
-  min-height: calc(100svh - var(--frame-pad));
-  display: flex;
-  overflow: clip;
+
+/* ---------- Motor de rolagem (scrollcraft) ----------
+   O motor fixa o palco (.sc-stage: sticky, 100svh) dos atos com data-sc-act e publica
+   --sc-p (0 a 1) no ato. Aqui só ligamos os tokens dele ao design system; os palcos
+   nunca declaram `position`, senão o sticky do motor perde. */
+:root {
+  --sc-canvas: var(--c-bg);
+  --sc-surface: var(--c-surface-1);
+  --sc-ink: var(--c-text);
+  --sc-ink-soft: var(--c-text-2);
+  --sc-accent: var(--c-brand);
+  --sc-accent-ink: var(--c-on-brand);
+  --sc-font-display: var(--f-display);
+  --sc-font-text: var(--f-ui);
 }
-.hero__media { position: absolute; inset: 0; z-index: -2; }
-.hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-.hero__frame::before {
-  content: "";
+/* A rolagem suave das âncoras é do main.js; o motor liga a do CSS e as duas brigariam. */
+html { scroll-behavior: auto; }
+body { background: var(--c-backdrop); }
+
+/* ---------- Hero: a casa em quatro planos (HER-01, HER-05) ---------- */
+/* Câmera que avança: céu quase parado, árvores devagar, a casa cresce a partir da base
+   (o ponto de contato fica no lugar), a frente passa por fora. O texto anda a 1x e some;
+   no fim, o palco escurece até o fundo da placa seguinte. */
+.hero { margin-bottom: calc(var(--gutter) - var(--gap-sections)); }
+.hero__stage {
+  isolation: isolate;
+  overflow: clip;
+  background: var(--c-bg);
+  --p: var(--sc-p, 0);
+  --focus: 50% 62%;
+  --anchor: 62% 78%;
+}
+.hero__stage:not(.sc-stage) { position: relative; min-height: calc(100svh - var(--frame-pad)); }
+.hero__scene { position: absolute; inset: 0; z-index: -2; }
+.plane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--focus);
+  will-change: transform;
+}
+.plane--ceu {
+  transform-origin: 50% 100%;
+  transform: translate3d(calc(var(--mx, 0) * 4px), calc(var(--p) * -1.5%), 0) scale(calc(1.03 + var(--p) * 0.02));
+}
+.plane--arvores {
+  transform-origin: var(--anchor);
+  transform: translate3d(calc(var(--mx, 0) * 9px), calc(var(--p) * -2.5% + var(--my, 0) * 3px), 0) scale(calc(1.03 + var(--p) * 0.06));
+}
+.plane--casa {
+  transform-origin: var(--anchor);
+  transform: translate3d(calc(var(--mx, 0) * 16px), calc(var(--p) * -1.5% + var(--my, 0) * 5px), 0) scale(calc(1.03 + var(--p) * 0.15));
+}
+.plane--frente {
+  transform-origin: var(--anchor);
+  transform: translate3d(calc(var(--mx, 0) * 28px), calc(var(--p) * 5% + var(--my, 0) * 8px), 0) scale(calc(1.04 + var(--p) * 0.38));
+}
+/* Lente de leitura só onde o texto está (coluna da esquerda) e base que esmaece. */
+.hero__veil {
   position: absolute;
   inset: 0;
   z-index: -1;
   background: var(--g-hero-y), var(--g-hero-x);
+  pointer-events: none;
 }
-.hero__content {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 288px;
-  align-items: center;
-  gap: var(--gap-split);
-  padding:
-    calc(var(--header-top) + var(--header-h) + 64px)
-    calc(var(--gutter) + var(--panel-pad))
-    calc(var(--panel-pad) + 32px);
-}
-.hero__text { display: grid; gap: 24px; justify-items: start; }
-.hero__text .display { margin-block: 8px; }
-.hero__lead { max-width: 44ch; color: var(--c-text-on-photo); }
-.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-.hero__facts {
-  padding: 8px 20px;
-  border-radius: var(--r-card);
-  background: var(--c-glass-card);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
-.fact {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  align-items: center;
-  gap: 16px;
-  padding-block: 16px;
-  color: var(--c-brand);
-}
-.fact + .fact { border-top: 1px solid var(--c-divider); }
-.fact p { display: grid; gap: 4px; }
-.fact__value {
-  font: 400 var(--fs-fact) / 1 var(--f-ui);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--c-text);
-}
-.fact__label { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--c-text-2); }
-
-/* O título longo só cabe em duas linhas ao lado do card acima de 1280px (HER-05). */
-@media (max-width: 1280px) {
-  .display .t-desk { display: none; }
-  .display .t-mob { display: inline; }
-}
-/* Tablet em pé e celular: a foto vira uma faixa no topo e o texto vem embaixo. */
-@media (max-width: 900px) {
-  .hero__frame { flex-direction: column; }
-  .hero__media { position: relative; width: 100%; aspect-ratio: 16 / 10; z-index: 0; }
-  .hero__frame::before {
-    inset: 0 0 auto;
-    aspect-ratio: 16 / 10;
-    z-index: 1;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c-bg) 50%, transparent) 0, transparent 30%, transparent 55%, var(--c-bg) 100%);
-  }
-  .hero__content {
-    position: relative;
-    z-index: 2;
-    grid-template-columns: 1fr;
-    align-content: center;
-    padding-top: 8px;
-  }
-  .hero__facts { padding: 20px 24px; background: var(--c-surface-1); }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .fact { grid-template-columns: 1fr; align-items: start; gap: 12px; padding: 0; }
-  .fact + .fact { border-top: 0; }
-}
-@media (max-width: 640px) {
-  .hero__media, .hero__frame::before { aspect-ratio: 4 / 3; }
-  .hero__content { padding: 8px calc(var(--gutter) + var(--panel-pad)) 32px; gap: 32px; }
-  .hero__text { justify-items: center; text-align: center; gap: 16px; }
-  .hero__actions { flex-direction: column; width: 100%; margin-top: 8px; }
-  .hero__actions .btn { width: 100%; }
-  .hero__facts { padding: 8px 20px; }
-  .facts { grid-template-columns: 1fr; gap: 0; }
-  .fact { grid-template-columns: 24px 1fr; align-items: center; gap: 16px; padding-block: 16px; }
-  .fact + .fact { border-top: 1px solid var(--c-divider); }
-}
-
-/* ---------- Sobre ---------- */
-.sobre {
-  display: grid;
-  grid-template-columns: 1fr 1.12fr;
-  align-items: stretch;
-  gap: var(--gap-split);
-}
-.sobre__text { display: grid; align-content: center; gap: 48px; }
-.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.feature { display: grid; justify-items: start; gap: 16px; font-weight: 500; color: var(--c-text); }
-/* Rótulos vizinhos ocupam a mesma altura, mesmo quando um cabe em uma linha (TXT-01). */
-.feature span { min-height: calc(2 * var(--lh-body)); }
-.feature .icon { color: var(--c-brand); }
-.sobre__media { min-height: 560px; }
-.sobre__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: var(--r-card);
-  background: var(--c-well);
-}
-
-/* ---------- Serviços ---------- */
-.service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.service {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 12px;
-  min-height: 360px;
-  padding: var(--card-pad);
-  border-radius: var(--r-card);
-  background: var(--c-surface-2);
-}
-/* A foto é textura: 16% de presença, sem disputar com o texto. */
-.service__media { position: absolute; inset: 0; z-index: -1; opacity: 0.16; }
-.service__media img { width: 100%; height: 100%; object-fit: cover; }
-.service > .icon { color: var(--c-brand); margin-bottom: 12px; }
-.service h3 {
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(2 * var(--lh-h5));
-  text-wrap: balance;
-}
-
-/* ---------- Projetos ---------- */
-/* Filtros em pílula (DSY-50) com fundo tingido (COR-34); o dourado corre até o ativo. */
-.filters {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.filter {
-  position: relative;
-  z-index: 1;
-  height: 40px;
-  padding-inline: 20px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--c-brand-tint);
-  font: 500 var(--fs-small) / 16px var(--f-ui);
-  color: var(--c-text);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--d-indicator) var(--ease-out-quad), background-color var(--d-ui) var(--ease-out-quad);
-}
-@media (hover: hover) { .filter:not([aria-pressed="true"]):hover { background: var(--c-brand-tint-hover); } }
-.filter[aria-pressed="true"] { background: transparent; color: var(--c-on-brand); }
-html:not(.js) .filter[aria-pressed="true"] { background: var(--c-brand); }
-.filters__indicator {
+.hero__veil::after {
+  content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--r-pill);
-  background: var(--c-brand);
-  clip-path: inset(var(--ind-t, 0) var(--ind-r, 100%) var(--ind-b, 0) var(--ind-l, 0) round var(--r-pill));
-  opacity: 0;
+  background: var(--c-bg);
+  opacity: clamp(0, calc(var(--p) * 2.4 - 1.35), 1);
 }
-.filters__indicator[data-ready] { opacity: 1; }
+.hero__content {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(100%, 1000px);
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+  padding: calc(var(--header-top) + var(--header-h)) var(--panel-pad) 48px calc(var(--gutter) + var(--panel-pad));
+  opacity: clamp(0, calc(1 - var(--p) * 1.9), 1);
+  transform: translate3d(0, calc(var(--p) * -64px), 0);
+}
+.hero__lead { max-width: 44ch; color: var(--c-text-on-photo); text-wrap: pretty; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 
-.project-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.project {
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-  border-radius: var(--r-card);
-  background: var(--c-surface-2);
+/* ---------- Sobre: ato calmo, só texto ---------- */
+.sobre {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 56px var(--gap-split);
+  align-items: end;
 }
-.project[hidden] { display: none; }
+.sobre__head { display: grid; gap: 24px; }
+.sobre__text { max-width: 46ch; }
+.caminhos { display: grid; gap: 32px; }
+.caminho-linha { display: grid; gap: 8px; }
+.caminho-linha__pergunta {
+  font: italic 400 36px / 40px var(--f-display);
+  color: var(--c-brand-hover);
+}
+.garantias {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  padding-top: 40px;
+}
+.garantias li { display: flex; align-items: center; gap: 12px; font-weight: 500; color: var(--c-text); }
+.garantias .icon { color: var(--c-brand); }
+
+/* ---------- Como trabalhamos: a obra (ponto alto) ---------- */
+.obra { margin-inline: 0 !important; }
+/* O silêncio antes do ponto alto: uma linha só, numa tela quase vazia (autoral). */
+.limiar {
+  min-height: 64svh;
+  display: grid;
+  place-items: center;
+  padding: 96px var(--gutter);
+  text-align: center;
+}
+.limiar__titulo { font-size: var(--fs-display); line-height: var(--lh-display); }
+
+.obra__stage { isolation: isolate; overflow: clip; background: var(--c-bg); --focus-obra: 50% 58%; --frames-h: 100%; }
+.obra__frames { position: absolute; inset: 0 0 auto; height: var(--frames-h); z-index: -2; margin: 0; padding: 0; list-style: none; }
+.obra__frame { position: absolute; inset: 0; }
+.obra__frame picture, .obra__frame img { width: 100%; height: 100%; }
+.obra__frame img { max-width: none; object-fit: cover; object-position: var(--focus-obra); }
+/* Cada etapa nova sobe de baixo para cima (--l vem do main.js, 0 a 1); a luz acesa
+   não é construção, então entra por esmaecimento. */
+.obra__act.is-live .obra__frame:not(:first-child) {
+  clip-path: inset(calc((1 - var(--l, 0)) * 100%) 0 0 0);
+  will-change: clip-path;
+}
+.obra__act.is-live .obra__frame--luz { clip-path: none; opacity: var(--l, 0); will-change: opacity; }
+
+/* A fiada: a linha dourada na frente da etapa que sobe, com o nome da etapa. */
+/* A caixa tem a altura da área dos quadros e desce por transform (nunca `top`): a linha
+   é a borda de cima dela, então desce junto com a frente da etapa. */
+.obra__fiada {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--frames-h);
+  z-index: -1;
+  opacity: var(--fiada-o, 0);
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--fiada-y, 1) * 100%), 0);
+  will-change: transform, opacity;
+}
+.obra__fiada::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--g-fiada);
+}
+.obra__fiada-rotulo {
+  position: absolute;
+  right: calc(var(--gutter) + var(--panel-pad));
+  bottom: calc(100% + 12px);
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--c-veil);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font: 500 var(--fs-small) / var(--lh-small) var(--f-ui);
+  letter-spacing: 0.02em;
+  color: var(--gold-300);
+  white-space: nowrap;
+}
+.is-fiada-alta .obra__fiada-rotulo { bottom: auto; top: 14px; }
+.obra__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--g-obra-veil);
+  pointer-events: none;
+}
+.obra__copy {
+  position: absolute;
+  left: calc(var(--gutter) + var(--panel-pad));
+  bottom: calc(var(--panel-pad) + 72px);
+  width: min(460px, calc(100% - 2 * (var(--gutter) + var(--panel-pad))));
+}
+.obra__etapas { display: grid; }
+.obra__etapa { grid-area: 1 / 1; display: grid; gap: 8px; align-content: end; }
+.obra__num {
+  font: 500 var(--fs-small) / var(--lh-small) var(--f-ui);
+  letter-spacing: var(--ls-overline);
+  text-transform: uppercase;
+  color: var(--c-brand);
+}
+.obra__titulo { font: 400 var(--fs-h2) / var(--lh-h2) var(--f-display); letter-spacing: -0.02em; color: var(--c-text); text-wrap: balance; }
+.obra__texto { color: var(--c-text-on-photo); max-width: 40ch; }
+/* Sai rápido, entra depois: os dois textos nunca se sobrepõem legíveis. */
+.obra__act.is-live .obra__etapa {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 160ms var(--ease-out-quad), transform 160ms var(--ease-out-quad);
+}
+.obra__act.is-live .obra__etapa.is-active {
+  opacity: 1;
+  transform: none;
+  transition: opacity 420ms var(--ease-out-quad) 140ms, transform 640ms var(--ease-out-expo) 140ms;
+}
+
+/* A régua: cinco etapas, o trilho enche com a obra; cada uma leva direto à etapa. */
+.obra__regua {
+  position: absolute;
+  inset-inline: calc(var(--gutter) + var(--panel-pad));
+  bottom: var(--panel-pad);
+}
+.obra__regua[hidden] { display: none; }
+.obra__regua-trilho {
+  position: absolute;
+  inset-inline: 6px;
+  top: 21px;
+  height: 1px;
+  background: var(--c-trilho);
+}
+.obra__regua-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--gold-300);
+  transform-origin: left center;
+  transform: scaleX(var(--regua, 0));
+  transition: transform 600ms var(--ease-out-expo);
+}
+.obra__regua-lista { position: relative; display: flex; justify-content: space-between; }
+.obra__regua-lista button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 16px 0 0;
+  border: 0;
+  background: none;
+  font: 400 var(--fs-small) / var(--lh-small) var(--f-ui);
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: color var(--d-ui) var(--ease-out-quad);
+}
+.obra__regua-lista li:first-child button { justify-items: start; }
+.obra__regua-lista li:last-child button { justify-items: end; }
+.obra__regua-ponto {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c-surface-4);
+  transition: background-color var(--d-ui) var(--ease-out-quad), transform var(--d-ui) var(--ease-out-quart);
+}
+.obra__regua-lista button.is-done .obra__regua-ponto { background: var(--gold-500); }
+.obra__regua-lista button[aria-current="step"] { color: var(--c-text); }
+.obra__regua-lista button[aria-current="step"] .obra__regua-ponto { background: var(--gold-300); transform: scale(1.3); }
+@media (hover: hover) { .obra__regua-lista button:hover { color: var(--c-brand-hover); } }
+
+/* Sem o ato vivo (sem JS ou com "menos movimento"): a obra vira uma sequência parada. */
+.obra__act:not(.is-live) .obra__stage { padding: 0 calc(var(--gutter) + var(--panel-pad)) var(--panel-pad); }
+.obra__act:not(.is-live) .obra__frames {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.obra__act:not(.is-live) .obra__frame { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-media); overflow: clip; }
+.obra__act:not(.is-live) :is(.obra__fiada, .obra__veil) { display: none; }
+.obra__act:not(.is-live) .obra__copy { position: static; width: auto; margin-top: 48px; }
+.obra__act:not(.is-live) .obra__etapas { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; }
+.obra__act:not(.is-live) .obra__etapa { grid-area: auto; align-content: start; }
+.obra__act:not(.is-live) .obra__titulo { font: 500 var(--fs-h5) / var(--lh-h5) var(--f-ui); letter-spacing: -0.01em; }
+.obra__act:not(.is-live) .obra__texto { color: var(--c-text-2); }
+/* Cada quadro parado leva o nome da etapa (o mesmo da fiada). */
+.obra__act:not(.is-live) .obra__frame::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--c-veil);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font: 500 var(--fs-small) / var(--lh-small) var(--f-ui);
+  letter-spacing: 0.02em;
+  color: var(--gold-300);
+}
+
+/* ---------- Serviços: quatro abas, um palco ---------- */
+/* A lista à esquerda com os quatro textos sempre à vista; a foto à direita. A linha
+   dourada desliza até a aba ativa (MOT-07) sobre um trilho apagado. As abas só trocam
+   quando a pessoa manda (SEC-15). */
+.servicos { padding-inline: var(--panel-pad); }
+.abas {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gap-split);
+  align-items: center;
+}
+.abas__lista { position: relative; display: grid; }
+.abas__lista::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--c-surface-3); }
+.abas__indicador {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: var(--ind-h, 0);
+  background: var(--c-brand);
+  transform: translate3d(0, var(--ind-y, 0), 0);
+  transition: transform var(--d-indicator) var(--ease-out-quart), height var(--d-indicator) var(--ease-out-quart);
+}
+.abas__indicador.is-instant { transition: none; }
+.aba {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px 16px;
+  padding: 24px 0 24px 32px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: color var(--d-ui) var(--ease-out-quad);
+}
+.aba > .icon { grid-row: 1; align-self: center; color: var(--c-text-3); transition: color var(--d-ui) var(--ease-out-quad); }
+.aba__titulo { font: 500 var(--fs-aba) / var(--lh-aba) var(--f-ui); letter-spacing: -0.01em; }
+.aba__texto {
+  grid-column: 2;
+  max-width: 42ch;
+  font: 400 var(--fs-body) / var(--lh-body) var(--f-ui);
+  color: var(--c-text-3);
+  transition: color var(--d-ui) var(--ease-out-quad);
+}
+.aba[aria-selected="true"] { color: var(--c-text); }
+.aba[aria-selected="true"] > .icon { color: var(--c-brand); }
+.aba[aria-selected="true"] .aba__texto { color: var(--c-text-2); }
+@media (hover: hover) { .aba:not([aria-selected="true"]):hover { color: var(--c-text); } }
+
+.abas__palco { display: grid; aspect-ratio: 4 / 3; border-radius: var(--r-card); overflow: clip; background: var(--c-well); }
+.painel-servico { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.painel-servico picture, .painel-servico img { width: 100%; height: 100%; }
+.painel-servico img { object-fit: cover; }
+#painel-terreno img { object-position: 62% 50%; }
+.painel-servico.is-active, .painel-servico.is-prev { visibility: visible; }
+.painel-servico.is-active { z-index: 2; }
+.painel-servico.is-prev { z-index: 1; }
+/* A foto nova sobe de baixo, como a fiada da obra, e assenta. */
+.painel-servico.is-entering { animation: palco-sobe var(--d-palco) var(--ease-out-expo) both; }
+.painel-servico.is-entering img { animation: palco-assenta var(--d-palco) var(--ease-out-expo) both; }
+@keyframes palco-sobe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes palco-assenta { from { transform: scale(1.06); } }
+/* Sem JS as quatro fotos aparecem em sequência, com o texto aberto em todas as abas. */
+html:not(.js) .abas__palco { display: grid; gap: 12px; aspect-ratio: auto; background: none; }
+html:not(.js) .painel-servico { grid-area: auto; visibility: visible; aspect-ratio: 4 / 3; border-radius: var(--r-card); overflow: clip; }
+
+/* ---------- Projetos: grade editorial de proporções variadas ---------- */
+/* Doze colunas e quatro formatos: a grande ao lado do título, a obra em pé, a entregue
+   de manhã descendo até a base da obra, o projeto 3D e o convite. Nada preso à rolagem. */
+.projetos { padding-inline: var(--panel-pad); }
+/* Serviços e projetos são as duas seções abertas seguidas, ambas com fotos: sem placa
+   entre elas, só o espaço separa uma da outra, então o respiro aqui é quase o dobro. */
+.servicos + .projetos { margin-top: calc(var(--gap-sections) * 0.8); }
+.projetos__grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 72px 32px;
+  align-items: end;
+}
+.projetos__lead { grid-column: 1 / 5; align-self: start; display: grid; gap: 20px; padding-right: 24px; }
+.project--a { grid-column: 5 / 13; }
+.project--b { grid-column: 1 / 6; }
+.project--c { grid-column: 6 / 13; }
+.project--d { grid-column: 1 / 8; }
+.projetos__fim { grid-column: 9 / 13; align-self: center; display: grid; justify-items: start; gap: 24px; }
+.projetos__fim-texto { font: 400 40px / 44px var(--f-display); letter-spacing: -0.02em; color: var(--c-text); }
+.projetos__fim-texto em { font-style: italic; color: var(--c-brand-hover); }
+
+/* ---------- Fechamento: a porta acesa ---------- */
+.contato { margin-inline: 0 !important; }
+.contato__stage { isolation: isolate; overflow: clip; background: var(--c-bg); --p: var(--sc-p, 1); }
+.contato__stage:not(.sc-stage) { position: relative; min-height: calc(100svh - var(--frame-pad)); }
+.contato__media { position: absolute; inset: 0; z-index: -2; }
+.contato__media img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 58% 60%;
+  transform-origin: 58% 62%;
+  transform: scale(calc(1.1 - var(--p) * 0.1));
+  will-change: transform;
+}
+.contato__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--g-contato-base), var(--g-cta-x);
+  pointer-events: none;
+}
+.contato__content {
+  position: absolute;
+  left: calc(var(--gutter) + var(--panel-pad));
+  top: 50%;
+  transform: translateY(-62%);
+  width: min(520px, calc(100% - 2 * (var(--gutter) + var(--panel-pad))));
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+.contato__text { max-width: 40ch; color: var(--c-text-on-photo); }
+.contato__content > .btn { margin-top: 8px; }
+.contato__footer { position: absolute; inset: auto 0 0; }
+
+/* ---------- Projetos: obra ---------- */
+/* Sem placa: a foto com a etiqueta de estado e a legenda embaixo, como numa revista. */
+.project { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .project__media {
   position: relative;
-  aspect-ratio: 1.3 / 1;
-  border-radius: var(--r-media);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-card);
   overflow: clip;
   background: var(--c-well);
 }
-.project__media picture { height: 100%; }
-.project__media img { width: 100%; height: 100%; object-fit: cover; }
-.project__body { display: grid; gap: 8px; padding: 20px 4px 4px; }
+.project--b .project__media { aspect-ratio: 4 / 5; }
+.project__media > picture { grid-area: 1 / 1; }
+.project__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--d-photo-hover) var(--ease-out-expo); }
+/* A versão com as luzes acesas fica por cima, apagada; o mouse a acende. */
+.project__noite { opacity: 0; transition: opacity var(--d-acende) var(--ease-out-quad); }
+@media (hover: hover) and (pointer: fine) {
+  .project:hover .project__media img { transform: scale(1.03); }
+  .project--acende:hover .project__noite { opacity: 1; }
+}
+.project__body { display: grid; gap: 8px; }
 .project__place {
   display: flex;
   align-items: center;
@@ -705,8 +966,9 @@ html:not(.js) .filter[aria-pressed="true"] { background: var(--c-brand); }
 /* Etiqueta de estado: ícone, fundo tingido, texto na cor do estado (CTL-11, CTL-30). */
 .tag {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -719,179 +981,88 @@ html:not(.js) .filter[aria-pressed="true"] { background: var(--c-brand); }
 .tag--warning { background: var(--c-warning-bg); color: var(--c-warning-fg); }
 .tag--info { background: var(--c-info-bg); color: var(--c-info-fg); }
 
-/* ---------- Como trabalhamos: trilho que acende na rolagem (PRI-06) ---------- */
-.processo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-  align-items: center;
-  gap: var(--gap-split);
-}
-.steps {
-  --step-gap: 16px;
-  --node-y: 57px; /* ícone 32 + respiro 20 + metade do ponto */
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--step-gap);
-}
-.steps::before, .steps::after {
-  content: "";
-  position: absolute;
-  top: var(--node-y);
-  left: calc((100% - 4 * var(--step-gap)) / 10);
-  right: calc((100% - 4 * var(--step-gap)) / 10);
-  height: 1px;
-  background: var(--c-line);
-}
-.steps::after {
-  background: var(--c-brand);
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left center;
-}
-.step { display: grid; justify-items: center; align-content: start; text-align: center; }
-.step > .icon { color: var(--c-brand); }
-.step__node {
-  position: relative;
-  z-index: 1;
-  width: 10px;
-  height: 10px;
-  margin-block: 20px 16px;
-  border-radius: var(--r-pill);
-  background: var(--c-surface-4);
-  transition: background-color var(--d-ui) var(--ease-out-quad);
-}
-.step.is-lit .step__node { background: var(--c-brand-hover); }
-.step__label { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--c-text-3); }
-.step__title {
-  margin-top: 4px;
-  font: 500 var(--fs-body) / 24px var(--f-ui);
-  color: var(--c-text-2);
-  text-wrap: balance;
-  transition: color var(--d-ui) var(--ease-out-quad);
-}
-/* Lado a lado, todo título reserva duas linhas: vizinhos alinhados (TXT-01). */
-@media (min-width: 761px) { .step__title { min-height: 48px; } }
-.step.is-lit .step__title { color: var(--c-text); }
-html:not(.js) .step__title { color: var(--c-text); }
-
-/* ---------- Depoimentos ---------- */
+/* ---------- Depoimentos: a pilha que se embaralha ---------- */
+/* A carta de cima fala; as de trás aparecem pelas bordas, giradas um pouco, sem sombra
+   (a profundidade vem do tom da placa). --pos é a posição na pilha (0 em cima), --dx o
+   arrasto em px; o main.js escreve os dois. */
 .depoimentos {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
   align-items: center;
-  gap: 48px;
+  gap: 48px var(--gap-split);
 }
-.carousel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-}
-.carousel__track {
-  grid-column: 2;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * 16px) / 3);
-  gap: 16px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  border-radius: var(--r-card);
-}
-.carousel__track::-webkit-scrollbar { display: none; }
-.carousel__arrow {
+.depoimentos__head { display: grid; gap: 40px; align-content: center; }
+.pilha__controles { display: flex; gap: 8px; }
+.pilha__controles[hidden] { display: none; }
+.pilha__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--c-surface-2);
   color: var(--c-text);
   cursor: pointer;
-  transition: background-color var(--d-ui) var(--ease-out-quad), color var(--d-ui) var(--ease-out-quad);
+  transition: background-color var(--d-ui) var(--ease-out-quad), color var(--d-ui) var(--ease-out-quad), transform var(--d-ui) var(--ease-out-quart);
 }
-@media (hover: hover) { .carousel__arrow:hover:not(:disabled) { background: var(--c-surface-3); color: var(--c-brand-hover); } }
-.carousel__arrow:disabled { color: var(--c-text-3); cursor: default; }
-.carousel__arrow[hidden], .carousel__dots[hidden] { display: none; }
-.carousel__dots { grid-column: 1 / -1; justify-self: center; display: flex; gap: 8px; }
-.carousel__dot {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.carousel__dot::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  background: var(--c-surface-4);
-  transition: background-color var(--d-ui) var(--ease-out-quad);
-}
-.carousel__dot[aria-current="true"]::before { background: var(--c-brand); }
+@media (hover: hover) { .pilha__btn:hover { background: var(--c-surface-3); color: var(--c-brand-hover); } }
+.pilha__btn:active { transform: scale(0.94); }
 
-.testimonial {
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: var(--card-pad);
+.pilha { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.carta {
+  display: grid;
+  align-content: space-between;
+  gap: 40px;
+  min-height: 340px;
+  padding: 40px;
   border-radius: var(--r-card);
   background: var(--c-surface-2);
 }
-.testimonial__top { display: grid; gap: 16px; }
-.stars { display: flex; gap: 4px; color: var(--c-brand); }
-.stars .icon { stroke: none; }
-.testimonial__quote { color: var(--c-text); }
-.testimonial__author {
-  display: flex;
-  white-space: nowrap;
-  align-items: center;
-  gap: 12px;
-  font-weight: 500;
+.stars { display: flex; gap: 4px; color: var(--c-star); }
+.stars .icon { fill: currentColor; stroke: none; }
+.carta__fala { margin: 0; }
+.carta__fala p {
+  font: 400 var(--fs-fala) / var(--lh-fala) var(--f-display);
+  letter-spacing: -0.01em;
   color: var(--c-text);
+  text-wrap: pretty;
 }
-.testimonial__author img {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--r-pill);
-  border: 2px solid var(--c-brand);
-  object-fit: cover;
-}
+.carta__autor { display: flex; align-items: center; gap: 12px; font-weight: 500; color: var(--c-text); }
+.carta__autor img { width: 48px; height: 48px; border-radius: var(--r-pill); border: 2px solid var(--c-brand); object-fit: cover; }
 
-/* ---------- Chamada final ---------- */
-.cta {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  display: flex;
-  align-items: center;
-  min-height: 460px;
-  padding: var(--panel-pad);
-  border-radius: var(--r-block);
-  background: var(--c-surface-1);
+html.js .pilha.is-live {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  padding: 36px 64px 0 0;
+  touch-action: pan-y;
 }
-/* 32px de sobra em cima e embaixo para a foto deslizar sem mostrar borda. */
-.cta__media { position: absolute; inset: -32px 0; z-index: -2; }
-.cta__media img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--g-cta-x);
+html.js .pilha.is-live .carta {
+  grid-area: 1 / 1;
+  z-index: calc(10 - var(--pos, 0));
+  background: var(--c-carta-1);
+  transform:
+    translate3d(calc(var(--pos, 0) * 32px + var(--dx, 0) * 1px), calc(var(--pos, 0) * -22px), 0)
+    rotate(calc(var(--pos, 0) * 1.6deg + var(--rot, 0) * 1deg));
+  transform-origin: 50% 100%;
+  transition: transform var(--d-carta) var(--ease-out-expo), background-color var(--d-carta) var(--ease-out-quad), opacity var(--d-ui) var(--ease-out-quad);
 }
-.cta__content { display: grid; justify-items: start; gap: 24px; max-width: 520px; }
-.cta__text { max-width: 40ch; }
-.cta__button { margin-top: 8px; }
+html.js .pilha.is-live .carta.is-top { background: var(--c-surface-2); cursor: grab; }
+html.js .pilha.is-live .carta[data-pos="2"] { background: var(--c-carta-2); }
+/* As de trás calam: só a borda aparece. */
+html.js .pilha.is-live .carta > * { transition: opacity var(--d-ui) var(--ease-out-quad); }
+html.js .pilha.is-live .carta:not(.is-top) > * { opacity: 0; }
+html.js .pilha.is-live .carta.is-dragging { transition: none; cursor: grabbing; user-select: none; }
+html.js .pilha.is-live .carta.is-instant { transition: none; }
+/* A que sai voa para o lado e esmaece por cima de todas; volta ao fundo já invisível. */
+html.js .pilha.is-live .carta.is-leaving {
+  z-index: 20;
+  opacity: 0;
+  transition: transform var(--d-carta-out) var(--ease-out-quart), opacity var(--d-carta-out) var(--ease-out-quad);
+}
+html.js .pilha.is-live .carta.is-returning { opacity: 0; }
+
 
 /* ---------- Rodapé ---------- */
 .footer {
@@ -936,89 +1107,129 @@ html:not(.js) .step__title { color: var(--c-text); }
 }
 @media (hover: hover) { .social:hover { background: var(--c-brand-tint-hover); color: var(--c-brand-hover); } }
 
+
 /* ---------- Laptop estreito ---------- */
 @media (max-width: 1280px) {
-  .sobre { grid-template-columns: 1fr; }
-  .sobre__media { min-height: 0; }
-  .sobre__media img { height: auto; aspect-ratio: 16 / 9; }
-  .service-grid { grid-template-columns: repeat(2, 1fr); }
-  .service { min-height: 300px; }
-  .project-grid { grid-template-columns: repeat(2, 1fr); }
-  .processo { grid-template-columns: 1fr; gap: var(--gap-head); }
-  .depoimentos { grid-template-columns: 1fr; gap: var(--gap-head); }
+  /* Uma coluna: título, a pilha e as setas embaixo dela, no alcance do polegar. */
+  .depoimentos { grid-template-columns: minmax(0, 1fr); gap: var(--gap-head); }
+  .depoimentos__head { display: contents; }
+  .pilha__controles { order: 3; margin-top: -8px; }
+  .obra__act:not(.is-live) .obra__etapas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1024px) {
   .footer__nav a { min-height: 40px; }
-  .carousel__track { grid-auto-columns: calc((100% - 16px) / 2); }
+  .abas { grid-template-columns: 1fr; gap: 32px; }
+  .abas__palco { grid-row: 1; aspect-ratio: 16 / 9; }
+  .aba { padding-block: 16px; }
+  .sobre { grid-template-columns: 1fr; align-items: start; }
+  /* Projetos em duas colunas: título e a grande em cima, depois pares. */
+  .projetos__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; align-items: start; }
+  .projetos__lead { grid-column: 1 / -1; padding-right: 0; }
+  .project--a, .project--d { grid-column: 1 / -1; }
+  .project--b { grid-column: 1; }
+  .project--c { grid-column: 2; }
+  .project--c .project__media { aspect-ratio: 4 / 5; }
+  .projetos__fim { grid-column: 1 / -1; justify-items: center; text-align: center; }
+
+  /* Até 1024px a obra não se move com a rolagem (MOV-08, RSP-03): vira um trilho que o
+     dedo passa, do terreno à luz acesa. Quem constrói a casa é a mão, não a rolagem. */
+  .obra__act:not(.is-live) .obra__stage { padding-inline: 0; }
+  .obra__act:not(.is-live) .obra__frames {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-inline: calc(var(--gutter) + var(--panel-pad));
+    scroll-padding-inline: calc(var(--gutter) + var(--panel-pad));
+    scrollbar-width: none;
+  }
+  .obra__act:not(.is-live) .obra__frames::-webkit-scrollbar { display: none; }
+  .obra__act:not(.is-live) .obra__frame { flex: 0 0 min(64vw, 560px); scroll-snap-align: start; }
+  .obra__act:not(.is-live) .obra__copy { padding-inline: calc(var(--gutter) + var(--panel-pad)); }
+}
+/* Tablet deitado: o texto do hero ocupa quase toda a largura e a lente cobre mais. */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .hero__veil { background: var(--g-hero-y), var(--g-hero-x-tab); }
+}
+@media (max-width: 760px) {
+  .obra__act:not(.is-live) .obra__etapas { grid-template-columns: 1fr; gap: 24px; }
 }
 
-/* Trilho em pé quando as cinco etapas não cabem lado a lado. */
-@media (max-width: 760px) {
-  .steps { grid-template-columns: 1fr; gap: 24px; }
-  .steps::before, .steps::after {
-    top: 22px;
-    bottom: 22px;
-    left: 4.5px;
-    right: auto;
-    width: 1px;
-    height: auto;
+/* ---------- Hero em pé (celular e tablet em retrato) ----------
+   Recomposto, não encolhido: o texto sobe para o céu, a casa fica inteira embaixo. */
+@media (max-width: 640px), (max-width: 1024px) and (orientation: portrait) {
+  .hero__stage { --focus: 64% 60%; --anchor: 56% 76%; }
+  .hero__veil { background: var(--g-hero-mob); }
+  .hero__content {
+    inset: 0 0 auto;
+    width: 100%;
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+    padding: calc(var(--header-top) + var(--header-h) + 32px) 20px 0;
   }
-  .steps::after { transform: scaleY(var(--progress, 0)); transform-origin: center top; }
-  .step {
-    grid-template-columns: 10px 32px 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 16px;
-    align-items: center;
-    justify-items: start;
-    text-align: left;
-  }
-  .step__node { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
-  .step > .icon { grid-column: 2; grid-row: 1 / span 2; }
-  .step__label { grid-column: 3; grid-row: 1; }
-  .step__title { grid-column: 3; grid-row: 2; margin-top: 0; }
+  .hero__actions { justify-content: center; margin-top: 8px; }
+}
+@media (max-width: 1024px) and (min-width: 641px) and (orientation: portrait) {
+  .hero__stage { --focus: 60% 62%; }
+  .hero__content { padding-top: calc(var(--header-top) + var(--header-h) + 64px); }
+  .hero__lead { max-width: 52ch; }
 }
 
 /* ---------- Celular ---------- */
+/* Cada cena é recomposta, não encolhida: a casa vai para o centro do quadro, o texto
+   fica por cima do céu, a régua vira pontos. */
 @media (max-width: 640px) {
-  /* Cabeçalhos centralizados no celular; dentro dos cards nada muda (MOB-16). */
-  .section-head, .section-row { justify-items: center; justify-content: center; text-align: center; }
-  .section-row { flex-direction: column; align-items: center; }
-  .sobre__text { gap: 32px; }
-  .features { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
-  .feature { grid-auto-flow: column; align-items: center; gap: 12px; }
-  .feature span { min-height: 0; }
-  .feature .icon { width: 24px; height: 24px; }
-  .sobre__media img { aspect-ratio: 4 / 3; }
-  .service-grid { grid-template-columns: 1fr; gap: 16px; }
-  .service { min-height: 240px; }
-  .service h3 { min-height: 0; }
-  .projetos .section-row { align-items: stretch; }
-  .filters { display: grid; grid-template-columns: 1fr 1fr; }
-  .project-grid { grid-template-columns: 1fr; gap: 16px; }
-  .carousel { grid-template-columns: auto 1fr auto; row-gap: 16px; }
-  .carousel__track {
-    grid-column: 1 / -1;
+  .section-row { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+  .hero__actions .btn--secondary { display: none; }
+
+  .sobre { gap: 40px; }
+  .caminho-linha__pergunta { font-size: 32px; line-height: 36px; }
+  .garantias { flex-direction: column; gap: 16px; padding-top: 8px; }
+  .limiar { min-height: 52svh; padding-block: 64px; }
+
+  /* No celular cada quadro é mais alto (4:3) e centrado na casa. */
+  .obra__stage { --focus-obra: 62% 60%; }
+  .obra__act:not(.is-live) .obra__frame { flex-basis: 82vw; aspect-ratio: 4 / 3; }
+
+  .servicos { padding-inline: var(--panel-pad); }
+
+  .projetos__grade { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .project--b, .project--c { grid-column: 1; }
+  .project--c .project__media { aspect-ratio: 16 / 10; }
+  .projetos__fim-texto { font-size: 36px; line-height: 40px; }
+
+  .carta { min-height: 300px; padding: 28px 24px; gap: 32px; }
+  html.js .pilha.is-live { padding: 28px 28px 0 0; }
+  html.js .pilha.is-live .carta { transform:
+    translate3d(calc(var(--pos, 0) * 14px + var(--dx, 0) * 1px), calc(var(--pos, 0) * -14px), 0)
+    rotate(calc(var(--pos, 0) * 1.2deg + var(--rot, 0) * 1deg)); }
+  .pilha__controles { justify-content: center; }
+  .abas__palco { aspect-ratio: 4 / 3; }
+
+  /* No celular o fechamento não fixa e não sobrepõe: o pedido no fundo escuro, a porta
+     acesa embaixo dele, o rodapé no fim. Nada cortado, nada sobre a parede clara. */
+  .contato__stage.sc-stage, .contato__stage { position: relative; height: auto; min-height: 0; display: grid; }
+  .contato__content {
     grid-row: 1;
-    grid-auto-columns: 86%;
-    margin-inline: calc(-1 * var(--panel-pad));
-    padding-inline: var(--panel-pad);
-    scroll-padding-inline: var(--panel-pad);
-    border-radius: 0;
+    position: static;
+    width: 100%;
+    transform: none;
+    justify-items: center;
+    text-align: center;
+    padding: 72px 20px 40px;
   }
-  .carousel__arrow { grid-row: 2; }
-  .carousel__dots { grid-row: 2; grid-column: 2; }
-  .cta { flex-direction: column; align-items: stretch; min-height: 0; padding-top: 0; }
-  .cta__media { position: relative; inset: auto; margin-inline: calc(-1 * var(--panel-pad)); aspect-ratio: 16 / 9; z-index: 0; }
-  .cta::before {
-    inset: 0 0 auto;
-    aspect-ratio: 16 / 9;
-    z-index: 1;
-    background: linear-gradient(180deg, transparent 40%, var(--c-surface-1) 100%);
-  }
-  .cta__content { position: relative; z-index: 2; justify-items: center; text-align: center; max-width: none; margin-top: -24px; }
-  .cta__button { width: 100%; }
+  .contato__media { grid-row: 2; position: relative; inset: auto; height: 64svh; z-index: 0; }
+  .contato__media img { transform: none; object-position: 60% 62%; }
+  .contato__veil { grid-row: 2; position: relative; inset: auto; height: 64svh; margin-top: -64svh; z-index: 1; background: var(--g-contato-mob); }
+  .contato__footer { grid-row: 3; }
+  .contato__content > .btn { width: 100%; }
+  .contato__footer { position: static; }
   .footer { flex-direction: column; text-align: center; gap: 24px; }
   .footer__brand { flex-direction: column; gap: 16px; }
   .footer__nav ul { justify-content: center; gap: 8px 16px; }
@@ -1028,19 +1239,17 @@ html:not(.js) .step__title { color: var(--c-text); }
 }
 
 /* ---------- Movimento (MOV-04, MOV-29, A11-03) ---------- */
-/* A rolagem das âncoras é feita no main.js (curva própria, compensa o header).
-   Sem scroll-behavior: smooth aqui, para as duas não brigarem. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__media img { animation: photo-settle var(--d-photo) var(--ease-out-expo) both; }
   .hero__in {
     animation:
       enter-fade var(--d-enter-fade) var(--ease-out-quad) both,
       enter-rise var(--d-enter) var(--ease-out-expo) both;
   }
-  .hero__text > .hero__in:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-  .hero__text > .hero__in:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-  .hero__text > .hero__in:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-  .hero__facts.hero__in { animation-delay: calc(var(--stagger) * 5); }
+  .hero__content > .hero__in:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+  .hero__content > .hero__in:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  .hero__content > .hero__in:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+  /* A casa assenta ao abrir (MOV-01): só o plano da casa e o da frente, antes da rolagem. */
+  .hero__scene { animation: photo-settle var(--d-photo) var(--ease-out-expo) both; }
 
   html.js [data-reveal] {
     opacity: 0;
@@ -1054,33 +1263,17 @@ html:not(.js) .step__title { color: var(--c-text); }
       transform var(--d-enter) var(--ease-out-expo) var(--reveal-delay, 0ms);
   }
 
-  .nav__indicator[data-ready], .filters__indicator[data-ready] {
-    transition: clip-path var(--d-indicator) var(--ease-out-expo);
-  }
-
-  /* A foto da chamada final desliza devagar com a rolagem, sem JS. */
-  @supports (animation-timeline: view()) {
-    @media (min-width: 641px) {
-      .cta__media img {
-        animation: cta-drift linear both;
-        animation-timeline: view();
-        animation-range: cover 0% cover 100%;
-      }
-    }
-  }
+  .nav__indicator[data-ready] { transition: clip-path var(--d-indicator) var(--ease-out-expo); }
 }
 @keyframes enter-fade { from { opacity: 0; } }
 @keyframes enter-rise { from { transform: translateY(12px); } }
-@keyframes photo-settle { from { transform: scale(1.06); } }
-@keyframes cta-drift {
-  from { transform: translateY(-24px); }
-  to { transform: translateY(24px); }
-}
+@keyframes photo-settle { from { transform: scale(1.04); } }
 
 /* ---------- Cores forçadas (A11-09, A11-10) ---------- */
 @media (forced-colors: active) {
-  .btn, .filter, .carousel__arrow, .header__toggle, .social, .service, .project, .testimonial, .panel { border: 1px solid ButtonText; }
-  .filter[aria-pressed="true"], .nav__link[aria-current] { outline: 2px solid Highlight; }
+  .btn, .pilha__btn, .header__toggle, .social, .project__media, .carta, .panel { border: 1px solid ButtonText; }
+  .nav__link[aria-current], .obra__regua-lista button[aria-current="step"] { outline: 2px solid Highlight; }
+  .obra__fiada { background: Highlight; }
 }
 
 /* ---------- 404 (PAG-12) ---------- */
